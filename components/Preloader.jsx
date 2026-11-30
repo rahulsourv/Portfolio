@@ -4,11 +4,10 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { STACK, glow } from "@/lib/stack";
+import Tagline from "./Tagline";
 
 gsap.registerPlugin(useGSAP);
 
-// Loader tagline; *word* = highlighted. Flies into the hero's italic tagline when loading ends.
-const TAGLINE = "Building web apps end to end, from *pixels* to APIs.";
 
 /*
  * Loading screen. The five stack logos appear here first; when loading finishes and the curtain
@@ -46,14 +45,18 @@ export default function Preloader({ onReveal, onDone }) {
       };
 
       // Hero tagline is desktop-only; where it's hidden (zero size) the loader text just fades in place.
+      // Both copies share markup and wrap identically, so mapping top-left onto top-left and scaling
+      // by the exact font-size ratio lands every word precisely on its hero counterpart.
       const taglineDelta = () => {
-        const target = document.querySelector("#top .hero-tagline")?.getBoundingClientRect();
-        const from = textRef.current.getBoundingClientRect();
-        if (!target || !target.width || !from.width) return { x: 0, y: 0, s: 1 };
+        const heroEl = document.querySelector("#top .hero-tagline");
+        const loaderEl = textRef.current.querySelector(".pl-tagline");
+        const target = heroEl?.getBoundingClientRect();
+        const from = loaderEl.getBoundingClientRect();
+        if (!target || !target.width) return null;
         return {
-          x: target.left + target.width / 2 - (from.left + from.width / 2),
-          y: target.top + target.height / 2 - (from.top + from.height / 2),
-          s: target.width / from.width,
+          x: target.left - from.left,
+          y: target.top - from.top,
+          s: parseFloat(getComputedStyle(heroEl).fontSize) / parseFloat(getComputedStyle(loaderEl).fontSize),
         };
       };
 
@@ -92,21 +95,23 @@ export default function Preloader({ onReveal, onDone }) {
           },
           "lift"
         )
-        // tagline flies onto the hero's italic tagline, then crossfades into it (different style there)
+        // tagline shrinks straight onto the hero tagline (same style, smaller size). Where the hero
+        // has no tagline (phones) it simply fades out in place.
         .to(
           textRef.current,
           {
-            // relative (+=) because the element already carries a -50% translate for centring
-            x: () => `+=${taglineDelta().x}`,
-            y: () => `+=${taglineDelta().y}`,
-            scale: () => taglineDelta().s,
+            x: () => taglineDelta()?.x ?? 0,
+            y: () => taglineDelta()?.y ?? 0,
+            scale: () => taglineDelta()?.s ?? 1,
+            opacity: () => (taglineDelta() ? 1 : 0),
             duration: 1.35,
             ease: "expo.inOut",
           },
           "lift"
         )
-        .to(textRef.current, { opacity: 0, duration: 0.45, ease: "power2.in" }, "lift+=0.95")
-        .call(() => window.dispatchEvent(new Event("tagline-landed")), null, "lift+=0.95")
+        // the instant it lands, swap to the real hero copy (pixel-identical, so the swap is invisible)
+        .call(() => window.dispatchEvent(new Event("tagline-landed")), null, "lift+=1.35")
+        .set(textRef.current, { opacity: 0 }, "lift+=1.36")
         .call(
           () => {
             document.documentElement.classList.remove("is-loading");
@@ -160,19 +165,11 @@ export default function Preloader({ onReveal, onDone }) {
         </div>
       </div>
 
-      {/* Flying tagline — outside the clipped curtain so it stays visible while it lifts */}
-      <p
-        ref={textRef}
-        className="pointer-events-none fixed left-5 top-[46%] z-[111] max-w-[13ch] -translate-y-1/2 font-display text-[9.5vw] font-semibold leading-[1.02] tracking-[-0.03em] md:left-10 md:top-1/2 md:max-w-[14ch] md:text-[4.4vw]"
-      >
-        {TAGLINE.split(" ").map((w, i) => (
-          <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-            <span className={`pl-w inline-block ${w.startsWith("*") ? "font-serif font-normal italic text-brand" : ""}`}>
-              {w.replace(/\*/g, "")}&nbsp;
-            </span>
-          </span>
-        ))}
-      </p>
+      {/* Flying tagline — the same component as the hero's, just bigger. Outside the clipped curtain
+          so it stays visible while the curtain lifts. */}
+      <div ref={textRef} className="pointer-events-none fixed left-5 top-[40%] z-[111] md:left-10 md:top-[36%]" style={{ transformOrigin: "0 0" }}>
+        <Tagline className="pl-tagline block text-[9vw] md:text-[5.2vw]" wordClass="pl-w" />
+      </div>
 
       {/* Flying logos — outside the clipped curtain so they stay visible while it lifts */}
       <div

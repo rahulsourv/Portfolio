@@ -10,6 +10,7 @@ import { profile } from "@/lib/data";
 import { Magnetic, ArrowUpRight } from "./ui";
 import { scrollToTarget } from "./SmoothScroll";
 import GradientASCII from "./GradientASCII";
+import Tagline from "./Tagline";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -81,7 +82,8 @@ export default function Hero({ ready }) {
       gsap.set(".hero-fade", { opacity: 0, y: 30 });
       gsap.set(".hero-line", { scaleX: 0 });
       gsap.set(".hero-chip-inner", { scale: 0, opacity: 0 });
-      gsap.set(".hero-tagline", { opacity: 0, y: 30 });
+      // opacity only (no offset): the preloader measures this element's exact box to land on it
+      gsap.set(".hero-tagline", { opacity: 0 });
 
       const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
       gsap.to(".hero-row-1", { xPercent: -10, ease: "none", scrollTrigger: st });
@@ -103,7 +105,8 @@ export default function Hero({ ready }) {
       // component's own GSAP context (a set made by the preloader would be reverted when it unmounts).
       const land = contextSafe(() => gsap.set(".hero-chip-inner", { scale: 1, opacity: 1 }));
       // the loader tagline crossfades into this one as it arrives
-      const landTagline = contextSafe(() => gsap.to(".hero-tagline", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }));
+      // instant swap: the loader copy has shrunk exactly onto this one, so nothing visibly changes
+      const landTagline = contextSafe(() => gsap.set(".hero-tagline", { opacity: 1 }));
       window.addEventListener("logos-landed", land);
       window.addEventListener("tagline-landed", landTagline);
       const tl = gsap
@@ -114,7 +117,7 @@ export default function Hero({ ready }) {
       // When the preloader flies its logos into place, it reveals these itself on landing.
       if (!window.__logoFlight) {
         tl.to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 1, stagger: 0.1, ease: "back.out(2)" }, 0.9);
-        tl.to(".hero-tagline", { opacity: 1, y: 0, duration: 1.1 }, 0.6);
+        tl.to(".hero-tagline", { opacity: 1, duration: 1.1 }, 0.6);
       }
       return () => {
         window.removeEventListener("logos-landed", land);
@@ -184,9 +187,7 @@ export default function Hero({ ready }) {
             <Split text={profile.firstName} />
           </span>
           <span className="hero-row-2 flex items-end justify-end gap-[3vw] text-[21vw] md:text-[19vw]">
-            <span className="hero-tagline mb-[2.2vw] hidden max-w-[17ch] font-serif text-[2.1vw] font-normal normal-case italic leading-[1.05] tracking-normal text-bone/80 md:block">
-              building web apps end to end, from <span className="text-brand">pixels</span> to APIs
-            </span>
+            <Tagline className="hero-tagline mb-[2.2vw] hidden text-[2.1vw] md:block" />
             <Split text={profile.lastName} />
           </span>
         </h1>

@@ -24,6 +24,9 @@
 html {
   background: var(--color-ink);
   color-scheme: dark;
+  /* Reserve the scrollbar's space even while the preloader locks scrolling, so the layout doesn't
+     shift when scrolling unlocks (the preloader measures the hero to fly elements onto it). */
+  scrollbar-gutter: stable;
 }
 
 body {
