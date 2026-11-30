@@ -15,14 +15,14 @@ const socials = [
 function OpenNote({ className = "" }) {
   return (
     <span className={`block max-w-[30ch] whitespace-normal font-sans text-base font-normal normal-case leading-relaxed tracking-normal text-ink/65 ${className}`}>
-      <span className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-brand">
+      <span className="mb-3 flex items-center gap-2 whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.12em] text-brand">
         <span className="relative flex h-2 w-2">
           <span className="absolute inset-0 animate-ping rounded-full bg-brand opacity-60" />
           <span className="relative h-2 w-2 rounded-full bg-brand" />
         </span>
-        Open to work
+        Open to internships · work · freelance
       </span>
-      Got a project, an internship or just an idea? Say hi and I&apos;ll get back to you within a day.
+      Got an internship, a full-time role or a freelance project? Say hi and I&apos;ll get back to you within a day.
     </span>
   );
 }

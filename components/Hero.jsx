@@ -182,7 +182,7 @@ export default function Hero({ ready }) {
           <p className="hero-fade text-right">
             Based in {profile.location}
             <br />
-            <span className="text-brand">● Open to internships & freelance</span>
+            <span className="text-brand">● Open to internships, work & freelance</span>
           </p>
         </div>
 
