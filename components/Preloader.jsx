@@ -157,7 +157,7 @@ export default function Preloader({ onReveal, onDone }) {
           </div>
           <div className="flex items-end justify-between">
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">Loading experience</span>
-            <span className="font-display text-[22vw] font-bold leading-[0.78] tracking-[-0.05em] tabular-nums md:text-[14vw]">
+            <span className="font-display text-[min(22vw,16vh)] font-bold leading-[0.78] tracking-[-0.05em] tabular-nums md:text-[min(14vw,24vh)]">
               {count}
               <span className="text-brand">%</span>
             </span>
@@ -167,18 +167,20 @@ export default function Preloader({ onReveal, onDone }) {
 
       {/* Flying tagline — the same component as the hero's, just bigger. Outside the clipped curtain
           so it stays visible while the curtain lifts. */}
-      <div ref={textRef} className="pointer-events-none fixed left-5 top-[40%] z-[111] md:left-10 md:top-[36%]" style={{ transformOrigin: "0 0" }}>
-        <Tagline className="pl-tagline block text-[9vw] md:text-[5.2vw]" wordClass="pl-w" />
+      {/* Sized by width AND height (min of vw/vh) so its 4 lines always fit between the top labels
+          and the loading bar, on wide-but-short laptops too. */}
+      <div ref={textRef} className="pointer-events-none fixed left-5 top-[38%] z-[111] md:left-10 lg:top-[14vh]" style={{ transformOrigin: "0 0" }}>
+        <Tagline className="pl-tagline block text-[min(9vw,5.5vh)] lg:text-[min(5.2vw,7vh)]" wordClass="pl-w" />
       </div>
 
       {/* Flying logos — outside the clipped curtain so they stay visible while it lifts */}
       <div
         ref={flyRef}
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-[30%] z-[111] flex justify-center gap-6 md:inset-x-auto md:right-10 md:top-1/2 md:-translate-y-1/2 md:gap-10"
+        className="pointer-events-none fixed inset-x-0 top-[24%] z-[111] flex justify-center gap-6 md:gap-10 lg:inset-x-auto lg:right-10 lg:top-[29vh] lg:-translate-y-1/2"
       >
         {STACK.map(({ Icon, color, label }) => (
-          <Icon key={label} className="pl-logo h-12 w-12 md:h-20 md:w-20" style={{ color, filter: glow(color) }} />
+          <Icon key={label} className="pl-logo h-[min(12vw,7vh)] w-[min(12vw,7vh)] lg:h-[min(5.5vw,11vh)] lg:w-[min(5.5vw,11vh)]" style={{ color, filter: glow(color) }} />
         ))}
       </div>
     </>
