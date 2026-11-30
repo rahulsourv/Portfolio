@@ -13,7 +13,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 function ProjectCard({ p }) {
   return (
-    <article className="work-card w-full shrink-0 lg:w-[min(58vw,84vh)]">
+    <article className="work-card w-[84vw] shrink-0 md:w-[68vw] lg:w-[min(58vw,84vh)]">
       <Link href={`/work/${p.slug}`} data-cursor="View" className="group block">
         <div className="work-frame relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-ink-2">
           <div className="absolute inset-0">
@@ -41,7 +41,7 @@ function ProjectCard({ p }) {
 
       <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
-          <h3 className="font-display text-4xl font-semibold tracking-tight lg:whitespace-nowrap">
+          <h3 className="font-display text-3xl font-semibold tracking-tight md:text-4xl lg:whitespace-nowrap">
             <Link href={`/work/${p.slug}`} className="transition-colors hover:text-brand">
               {p.title}
             </Link>
@@ -58,7 +58,7 @@ function ProjectCard({ p }) {
           ))}
         </ul>
       </div>
-      <p className="mt-3 max-w-2xl leading-relaxed text-bone/60 lg:line-clamp-2">{p.description}</p>
+      <p className="mt-3 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-bone/60 md:text-base lg:line-clamp-2">{p.description}</p>
       <div className="mt-5 flex items-center gap-6 text-sm">
         <Link href={`/work/${p.slug}`} className="group inline-flex items-center gap-2 text-bone">
           <span className="border-b border-brand pb-0.5">Case study</span>
@@ -79,8 +79,8 @@ export default function Work() {
     () => {
       const mm = gsap.matchMedia();
 
-      // Desktop: pinned horizontal scroll with inner image parallax
-      mm.add("(min-width: 1024px)", () => {
+      // Every screen size: pinned section, vertical scroll drives the cards sideways
+      mm.add("all", () => {
         const track = root.current.querySelector(".work-track");
         const distance = () => track.scrollWidth - window.innerWidth;
 
@@ -92,6 +92,7 @@ export default function Work() {
             start: "top top",
             end: () => `+=${distance()}`,
             pin: true,
+            anticipatePin: 1,
             scrub: 1,
             invalidateOnRefresh: true,
             onUpdate: (self) => gsap.set(".work-progress", { scaleX: self.progress }),
@@ -126,12 +127,12 @@ export default function Work() {
 
   return (
     <section id="work" ref={root} className="relative">
-      <div className="work-pin relative lg:flex lg:h-screen lg:flex-col lg:justify-center lg:overflow-hidden">
-        <div className="work-track flex flex-col gap-24 px-5 py-24 md:px-10 lg:flex-row lg:items-center lg:gap-[6vw] lg:py-0 lg:pl-10 lg:pr-[8vw]">
+      <div className="work-pin relative flex h-[100svh] flex-col justify-center overflow-hidden">
+        <div className="work-track flex flex-row items-center gap-8 pl-5 pr-[8vw] md:gap-12 md:pl-10 lg:gap-[6vw]">
           {/* Intro panel */}
-          <div className="shrink-0 lg:w-[34vw]">
+          <div className="w-[78vw] shrink-0 md:w-[48vw] lg:w-[34vw]">
             <SectionLabel index="02">Selected Work</SectionLabel>
-            <h2 className="mt-8 font-display text-6xl font-semibold leading-[0.92] tracking-[-0.04em] md:text-8xl lg:text-[7vw]">
+            <h2 className="mt-8 font-display text-[13vw] font-semibold leading-[0.92] tracking-[-0.04em] md:text-[9vw] lg:text-[7vw]">
               <RevealWords text="Things I've" className="block" />
               <span className="block">
                 <RevealWords text="built" delay={0.1} />{" "}
@@ -143,7 +144,7 @@ export default function Work() {
             <p className="mt-8 max-w-sm text-bone/60">
               Production sites and full-stack apps — from component systems to deployment on Vercel.
             </p>
-            <div className="mt-10 hidden items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted lg:flex">
+            <div className="mt-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
               Scroll
               <span className="relative h-px w-16 overflow-hidden bg-line">
                 <span className="absolute inset-0 origin-left animate-[slide_1.8s_ease-in-out_infinite] bg-brand" />
@@ -156,8 +157,8 @@ export default function Work() {
           ))}
         </div>
 
-        {/* Progress bar (desktop) */}
-        <div className="absolute inset-x-10 bottom-8 hidden h-px bg-line lg:block">
+        {/* Progress bar */}
+        <div className="absolute inset-x-5 bottom-6 h-px bg-line md:inset-x-10 md:bottom-8">
           <div className="work-progress h-px origin-left scale-x-0 bg-brand" />
         </div>
       </div>
