@@ -5,8 +5,28 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { SiReact, SiTailwindcss, SiGsap, SiJavascript, SiNextdotjs } from "react-icons/si";
+import {
+  SiReact,
+  SiTailwindcss,
+  SiGsap,
+  SiJavascript,
+  SiTypescript,
+  SiNextdotjs,
+  SiHtml5,
+  SiCss,
+  SiNodedotjs,
+  SiExpress,
+  SiMongodb,
+  SiMysql,
+  SiJsonwebtokens,
+  SiGit,
+  SiGithub,
+  SiPostman,
+  SiVercel,
+  SiRender,
+} from "react-icons/si";
 import { TbBrandFramerMotion } from "react-icons/tb";
+import { FaJava } from "react-icons/fa";
 import { profile } from "@/lib/data";
 import { Magnetic, ArrowUpRight } from "./ui";
 import { scrollToTarget } from "./SmoothScroll";
@@ -18,36 +38,68 @@ const ease = [0.16, 1, 0.3, 1];
 // The component's own palette — the site theme (globals.css) is derived from these.
 const ASCII_COLORS = ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"];
 
-// Stack logos, laid out as one evenly spaced row in the free band between the top labels and the name.
-// Bob delays step along the row so the idle float travels like a wave; scroll speeds fan out gently.
-const ORBS = [
-  { Icon: SiJavascript, color: "#F7DF1E", label: "JavaScript" },
-  { Icon: SiReact, color: "#61DAFB", label: "React" },
-  { Icon: SiNextdotjs, color: "#F6F8FF", label: "Next.js" },
-  { Icon: SiTailwindcss, color: "#06B6D4", label: "Tailwind CSS" },
-  { Icon: TbBrandFramerMotion, color: "#FFF312", label: "Framer Motion" },
-  { Icon: SiGsap, color: "#0AE448", label: "GSAP" },
+// The whole stack, grouped so the band reads as full-stack at a glance:
+// languages → frontend → backend & data → tools & deploy.
+const STACK = [
+  {
+    label: "Languages",
+    items: [
+      { Icon: SiHtml5, color: "#E34F26", label: "HTML5" },
+      { Icon: SiCss, color: "#2965F1", label: "CSS" },
+      { Icon: SiJavascript, color: "#F7DF1E", label: "JavaScript" },
+      { Icon: SiTypescript, color: "#3178C6", label: "TypeScript" },
+      { Icon: FaJava, color: "#F89820", label: "Java" },
+    ],
+  },
+  {
+    label: "Frontend",
+    items: [
+      { Icon: SiReact, color: "#61DAFB", label: "React" },
+      { Icon: SiNextdotjs, color: "#F6F8FF", label: "Next.js" },
+      { Icon: SiTailwindcss, color: "#06B6D4", label: "Tailwind CSS" },
+      { Icon: TbBrandFramerMotion, color: "#FFF312", label: "Framer Motion" },
+      { Icon: SiGsap, color: "#0AE448", label: "GSAP" },
+    ],
+  },
+  {
+    label: "Backend & Data",
+    items: [
+      { Icon: SiNodedotjs, color: "#5FA04E", label: "Node.js" },
+      { Icon: SiExpress, color: "#F6F8FF", label: "Express" },
+      { Icon: SiMongodb, color: "#47A248", label: "MongoDB" },
+      { Icon: SiMysql, color: "#5FA8DC", label: "MySQL" },
+      { Icon: SiJsonwebtokens, color: "#FB015B", label: "JWT" },
+    ],
+  },
+  {
+    label: "Tools & Deploy",
+    items: [
+      { Icon: SiGit, color: "#F05032", label: "Git" },
+      { Icon: SiGithub, color: "#F6F8FF", label: "GitHub" },
+      { Icon: SiPostman, color: "#FF6C37", label: "Postman" },
+      { Icon: SiVercel, color: "#F6F8FF", label: "Vercel" },
+      { Icon: SiRender, color: "#46E3B7", label: "Render" },
+    ],
+  },
 ];
 
 function Orb({ orb, i, sx, sy }) {
-  const x = useTransform(sx, (v) => v * 22);
-  const y = useTransform(sy, (v) => v * 16);
+  const x = useTransform(sx, (v) => v * 18);
+  const y = useTransform(sy, (v) => v * 12);
   const { Icon } = orb;
   return (
-    // outer: GSAP scroll parallax · middle: pointer parallax · inner: intro (GSAP) + idle bob
-    <div data-speed={-60 - Math.abs(i - 2.5) * 40} className="hero-chip pointer-events-none">
-      <motion.div style={{ x, y }}>
-        <div className="hero-chip-inner">
-          <div style={{ animation: `bob 4.5s ease-in-out ${i * 0.25}s infinite` }} role="img" aria-label={orb.label}>
-            <Icon
-              aria-hidden
-              className="h-8 w-8 md:h-12 md:w-12"
-              style={{ color: orb.color, filter: `drop-shadow(0 0 14px ${orb.color}99) drop-shadow(0 4px 10px rgb(0 0 0 / 0.6))` }}
-            />
-          </div>
+    // outer: pointer parallax · inner: intro (GSAP) + idle bob (delay steps along the band → travelling wave)
+    <motion.div style={{ x, y }} className="pointer-events-none">
+      <div className="hero-chip-inner">
+        <div style={{ animation: `bob 4.5s ease-in-out ${i * 0.12}s infinite` }} role="img" aria-label={orb.label}>
+          <Icon
+            aria-hidden
+            className="h-[22px] w-[22px] md:h-8 md:w-8 xl:h-9 xl:w-9"
+            style={{ color: orb.color, filter: `drop-shadow(0 0 12px ${orb.color}88) drop-shadow(0 3px 8px rgb(0 0 0 / 0.6))` }}
+          />
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -107,7 +159,7 @@ export default function Hero({ ready }) {
         .to(".hero-char", { yPercent: 0, duration: 1.4, stagger: 0.045 })
         .to(".hero-line", { scaleX: 1, duration: 1.4, ease: "expo.inOut" }, 0.2)
         .to(".hero-fade", { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.6)
-        .to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 1, stagger: 0.1, ease: "back.out(2)" }, 0.9);
+        .to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 0.9, stagger: 0.045, ease: "back.out(2)" }, 0.8);
     },
     { scope: root, dependencies: [ready] }
   );
@@ -137,12 +189,23 @@ export default function Hero({ ready }) {
         className="pointer-events-none absolute inset-0"
         style={{ background: "radial-gradient(ellipse 70% 45% at 50% 55%, rgb(5 8 20 / 0.7), rgb(5 8 20 / 0.25) 60%, transparent 85%)" }}
       />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-linear-to-b from-ink via-ink/85 to-transparent" />
+      {/* top fade is tall enough to sit behind the stack band, so blue logos (CSS, TS, MySQL) stay legible */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-linear-to-b from-ink from-35% via-ink/80 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-linear-to-t from-ink via-ink/80 to-transparent" />
 
-      <div className="pointer-events-none absolute left-1/2 top-[33%] z-30 flex -translate-x-1/2 -translate-y-1/2 items-center gap-[6vw] md:top-[22.5%] md:gap-[4.5vw]">
-        {ORBS.map((o, i) => (
-          <Orb key={o.label} orb={o} i={i} sx={sx} sy={sy} />
+      {/* Full-stack band: four labelled groups in the free strip between the top labels and the name */}
+      <div className="pointer-events-none absolute inset-x-0 top-[31%] z-30 grid -translate-y-1/2 grid-cols-2 gap-x-6 gap-y-4 px-5 md:top-[22.5%] md:flex md:items-end md:justify-between md:px-10">
+        {STACK.map((group, g) => (
+          <div key={group.label} data-speed={-60 - g * 35} className="hero-chip">
+            <p className="hero-fade mb-2 font-mono text-[9px] uppercase tracking-[0.2em] text-bone/55 md:mb-3 md:text-[10px]">
+              <span className="text-brand">0{g + 1}</span> {group.label}
+            </p>
+            <div className="flex items-center gap-2.5 md:gap-4 xl:gap-5">
+              {group.items.map((o, i) => (
+                <Orb key={o.label} orb={o} i={g * 5 + i} sx={sx} sy={sy} />
+              ))}
+            </div>
+          </div>
         ))}
       </div>
 
@@ -151,7 +214,7 @@ export default function Hero({ ready }) {
           <p className="hero-fade">
             ( {profile.role} )
             <br />
-            <span className="text-bone/70">React · Tailwind · Motion</span>
+            <span className="text-bone/70">UI · APIs · Databases</span>
           </p>
           <p className="hero-fade text-right">
             Based in {profile.location}
@@ -168,7 +231,7 @@ export default function Hero({ ready }) {
           </span>
           <span className="hero-row-2 flex items-end justify-end gap-[3vw] text-[21vw] md:text-[19vw]">
             <span className="hero-fade mb-[2.2vw] hidden max-w-[17ch] font-serif text-[2.1vw] font-normal normal-case italic leading-[1.05] tracking-normal text-bone/80 md:block">
-              crafting interfaces that <span className="text-brand">move</span> &amp; feel alive
+              building web apps end to end, from <span className="text-brand">pixels</span> to APIs
             </span>
             <Split text={profile.lastName} />
           </span>

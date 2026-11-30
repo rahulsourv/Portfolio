@@ -15,8 +15,8 @@ function ProjectCard({ p }) {
   return (
     <article className="work-card w-full shrink-0 lg:w-[min(58vw,84vh)]">
       <Link href={`/work/${p.slug}`} data-cursor="View" className="group block">
-        <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-ink-2">
-          <div className="work-img absolute inset-y-0 -left-[8%] -right-[8%] will-change-transform">
+        <div className="work-frame relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-ink-2">
+          <div className="absolute inset-0">
             <Image
               src={p.image}
               alt={`${p.title} — ${p.type}`}
@@ -98,13 +98,14 @@ export default function Work() {
           },
         });
 
-        gsap.utils.toArray(".work-card").forEach((card) => {
-          const img = card.querySelector(".work-img");
+        // Parallax moves the whole framed screenshot (never the image inside it), so the
+        // screenshot always fills its 16:10 box exactly — no zoom, no cropped edges.
+        gsap.utils.toArray(".work-card").forEach((card, i) => {
           gsap.fromTo(
-            img,
-            { xPercent: -6 },
+            card.querySelector(".work-frame"),
+            { y: i % 2 ? -36 : 36 },
             {
-              xPercent: 6,
+              y: i % 2 ? 36 : -36,
               ease: "none",
               scrollTrigger: {
                 trigger: card,
@@ -113,21 +114,6 @@ export default function Work() {
                 end: "right left",
                 scrub: true,
               },
-            }
-          );
-        });
-      });
-
-      // Mobile / tablet: vertical stack with subtle vertical image parallax
-      mm.add("(max-width: 1023px)", () => {
-        gsap.utils.toArray(".work-card").forEach((card) => {
-          gsap.fromTo(
-            card.querySelector(".work-img"),
-            { yPercent: -6, scale: 1.12 },
-            {
-              yPercent: 6,
-              ease: "none",
-              scrollTrigger: { trigger: card, start: "top bottom", end: "bottom top", scrub: true },
             }
           );
         });

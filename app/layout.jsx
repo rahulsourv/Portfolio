@@ -18,12 +18,12 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata = {
-  title: "Rahul Sourv — Frontend Developer",
+  title: "Rahul Sourv — Full-Stack Developer",
   description:
-    "Portfolio of Rahul Sourv, a frontend-focused web developer from Kolkata building responsive, motion-rich experiences with React, Tailwind CSS and modern tooling.",
+    "Portfolio of Rahul Sourv, a full-stack developer from Kolkata shipping web apps end to end with React, Next.js, Node.js, Express, MongoDB and MySQL.",
   openGraph: {
-    title: "Rahul Sourv — Frontend Developer",
-    description: "Responsive, motion-rich web experiences built with React, Tailwind and modern tooling.",
+    title: "Rahul Sourv — Full-Stack Developer",
+    description: "Web apps shipped end to end: React and Next.js interfaces, Node and Express APIs, MongoDB and MySQL.",
     type: "website",
   },
 };

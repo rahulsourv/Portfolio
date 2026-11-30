@@ -59,11 +59,11 @@ export default function Contact() {
 
         <div className="mt-16">
           <div className="grid gap-10 border-t border-ink/15 pt-10 md:grid-cols-12">
-            <div className="md:col-span-5">
+            <div className="md:col-span-6">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/50">Drop a line</p>
               <a
                 href={`mailto:${profile.email}`}
-                className="group mt-3 inline-flex items-center gap-3 break-all font-display text-[1.6rem] font-semibold tracking-tight sm:text-3xl md:text-4xl"
+                className="group mt-3 inline-flex items-center gap-3 whitespace-nowrap font-display text-[5.6vw] font-semibold tracking-tight sm:text-3xl md:text-[2.5vw]"
               >
                 <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-700 ease-expo group-hover:bg-[length:100%_2px]">
                   {profile.email}
@@ -93,7 +93,7 @@ export default function Contact() {
               </a>
             </div>
 
-            <div className="md:col-span-3 md:col-start-7">
+            <div className="md:col-span-3 md:col-start-8">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/50">Elsewhere</p>
               <ul className="mt-3 space-y-1.5 text-lg">
                 {socials.map((s) => (
@@ -107,7 +107,7 @@ export default function Contact() {
               </ul>
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-2 md:col-start-11">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink/50">Local time</p>
               <p className="mt-3 text-lg">
                 {profile.location}
