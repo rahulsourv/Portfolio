@@ -25,6 +25,14 @@ const STACK = [
   { Icon: SiMongodb, color: "#47A248", label: "MongoDB", kind: "Database" },
   { Icon: SiVercel, color: "#F6F8FF", label: "Vercel", kind: "Deploy" },
 ];
+// Desktop cluster positions (inside the box to the right of RAHUL)
+const CLUSTER = [
+  "md:left-[2%] md:top-[0%]",
+  "md:left-[58%] md:top-[6%]",
+  "md:left-[26%] md:top-[38%]",
+  "md:left-[70%] md:top-[50%]",
+  "md:left-[8%] md:top-[76%]",
+];
 
 function Orb({ orb, i, sx, sy }) {
   const x = useTransform(sx, (v) => v * 18);
@@ -32,13 +40,14 @@ function Orb({ orb, i, sx, sy }) {
   const { Icon } = orb;
   return (
     // outer: pointer parallax · inner: intro (GSAP) + idle bob (delay steps along the band → travelling wave)
-    <motion.div style={{ x, y }} className="pointer-events-none">
+    <motion.div style={{ x, y }}>
       <div className="hero-chip-inner">
         <div style={{ animation: `bob 4.5s ease-in-out ${i * 0.3}s infinite` }} role="img" aria-label={orb.label}>
+          {/* hover: pops up, tilts and glows brighter */}
           <Icon
             aria-hidden
-            className="h-8 w-8 md:h-11 md:w-11"
-            style={{ color: orb.color, filter: `drop-shadow(0 0 12px ${orb.color}88) drop-shadow(0 3px 8px rgb(0 0 0 / 0.6))` }}
+            className="pointer-events-auto h-8 w-8 transition-[transform,filter] duration-500 ease-expo hover:-translate-y-1.5 hover:-rotate-12 hover:scale-125 hover:brightness-125 md:h-14 md:w-14"
+            style={{ color: orb.color, filter: `drop-shadow(0 0 14px ${orb.color}88) drop-shadow(0 3px 8px rgb(0 0 0 / 0.6))` }}
           />
         </div>
       </div>
@@ -136,14 +145,12 @@ export default function Hero({ ready }) {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-linear-to-b from-ink from-35% via-ink/80 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[32%] bg-linear-to-t from-ink via-ink/80 to-transparent" />
 
-      {/* Stack band: five logos (language → frontend → backend → database → deploy), each with its layer name */}
-      <div className="pointer-events-none absolute inset-x-0 top-[31%] z-30 flex -translate-y-1/2 items-end justify-center gap-[7vw] px-5 md:top-[22.5%] md:gap-[6vw]">
+      {/* Stack logos. Phone: a centred row above the name. Desktop: a loose cluster in the empty
+          space to the right of RAHUL, where they float and react on hover. */}
+      <div className="pointer-events-none absolute inset-x-0 top-[31%] z-30 flex -translate-y-1/2 items-center justify-center gap-[8vw] px-5 md:inset-x-auto md:right-[3.5%] md:top-[24%] md:block md:h-[20vh] md:w-[14vw] md:translate-y-0 md:gap-0 md:px-0">
         {STACK.map((o, i) => (
-          <div key={o.label} data-speed={-60 - Math.abs(i - 2) * 40} className="hero-chip flex flex-col items-center">
+          <div key={o.label} data-speed={-60 - i * 30} className={`hero-chip md:absolute ${CLUSTER[i]}`}>
             <Orb orb={o} i={i} sx={sx} sy={sy} />
-            <p className="hero-fade mt-2.5 font-mono text-[9px] uppercase tracking-[0.18em] text-bone/60 md:mt-3 md:text-[10px]">
-              {o.kind}
-            </p>
           </div>
         ))}
       </div>
