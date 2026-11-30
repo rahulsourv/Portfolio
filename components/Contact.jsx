@@ -9,7 +9,7 @@ import { scrollToTarget } from "./SmoothScroll";
 const socials = [
   { label: "LinkedIn", href: profile.linkedin },
   { label: "GitHub", href: profile.github },
-  { label: "Résumé", href: profile.resume },
+  { label: "Resume", href: profile.resume },
 ];
 
 function OpenNote({ className = "" }) {

@@ -212,7 +212,7 @@ export default function Hero({ ready }) {
                   data-cursor="Open"
                   className="group flex items-center gap-2 rounded-full border border-line bg-ink/40 px-5 py-3 text-sm backdrop-blur transition-colors hover:border-bone"
                 >
-                  Résumé
+                  Resume
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" />
                 </a>
               </Magnetic>

@@ -130,7 +130,7 @@ export default function Nav({ ready }) {
                 data-cursor="Open"
                 className="group hidden items-center gap-1.5 rounded-full border border-white/40 px-4 py-1.5 text-sm transition-colors hover:border-white hover:bg-white hover:text-black sm:inline-flex"
               >
-                Résumé
+                Resume
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-45" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
                   <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -178,7 +178,7 @@ export default function Nav({ ready }) {
               <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
               <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
               <a href={`mailto:${profile.email}`}>Email</a>
-              <a href={profile.resume} target="_blank" rel="noreferrer">Résumé</a>
+              <a href={profile.resume} target="_blank" rel="noreferrer">Resume</a>
               <a href={profile.phoneHref}>Call</a>
             </div>
           </motion.div>
