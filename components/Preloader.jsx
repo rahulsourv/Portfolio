@@ -76,9 +76,19 @@ export default function Preloader({ onReveal, onDone }) {
         )
         .to(".pl-bar", { scaleX: 1, duration: 2.4, ease: "power3.inOut" }, 0.1)
         // tagline rises in word by word while loading
-        .from(textRef.current.querySelectorAll(".pl-w"), { yPercent: 115, duration: 0.9, ease: "expo.out", stagger: 0.07 }, 0.3)
+        .fromTo(
+          textRef.current.querySelectorAll(".pl-w"),
+          { yPercent: 115, y: 0 },
+          { yPercent: 0, duration: 0.9, ease: "expo.out", stagger: 0.07 },
+          0.3
+        )
         // logos pop in one by one while loading
-        .from(flyers, { scale: 0, opacity: 0, y: 24, duration: 0.8, ease: "back.out(2)", stagger: 0.3 }, 0.35)
+        .fromTo(
+          flyers,
+          { scale: 0, opacity: 0, y: 24 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.8, ease: "back.out(2)", stagger: 0.3 },
+          0.35
+        )
         .to(".pl-fade", { opacity: 0, y: -24, duration: 0.5, ease: "power2.in", stagger: 0.04 }, "+=0.15")
         .addLabel("lift", "-=0.15")
         .to(root.current, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.1, ease: "expo.inOut" }, "lift")

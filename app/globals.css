@@ -97,6 +97,14 @@ html.lenis body {
   }
 }
 
+/* Preloader start state lives in CSS so nothing flashes before GSAP hydrates */
+.pl-logo {
+  opacity: 0;
+}
+.pl-w {
+  transform: translateY(115%);
+}
+
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
