@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { SiReact, SiJavascript, SiNodedotjs, SiMongodb, SiVercel } from "react-icons/si";
+import { STACK, glow } from "@/lib/stack";
 import { profile } from "@/lib/data";
 import { Magnetic, ArrowUpRight } from "./ui";
 import { scrollToTarget } from "./SmoothScroll";
@@ -17,14 +17,6 @@ const ease = [0.16, 1, 0.3, 1];
 // The component's own palette — the site theme (globals.css) is derived from these.
 const ASCII_COLORS = ["#1e3fd8", "#f6f8ff", "#a5d8ff", "#38bdf8"];
 
-// Five logos, one per layer of the stack, so the band reads as full-stack at a glance.
-const STACK = [
-  { Icon: SiJavascript, color: "#F7DF1E", label: "JavaScript", kind: "Language" },
-  { Icon: SiReact, color: "#61DAFB", label: "React", kind: "Frontend" },
-  { Icon: SiNodedotjs, color: "#5FA04E", label: "Node.js", kind: "Backend" },
-  { Icon: SiMongodb, color: "#47A248", label: "MongoDB", kind: "Database" },
-  { Icon: SiVercel, color: "#F6F8FF", label: "Vercel", kind: "Deploy" },
-];
 // Desktop cluster positions (inside the box to the right of RAHUL)
 const CLUSTER = [
   "md:left-[2%] md:top-[0%]",
@@ -47,7 +39,7 @@ function Orb({ orb, i, sx, sy }) {
           <Icon
             aria-hidden
             className="pointer-events-auto h-8 w-8 transition-[transform,filter] duration-500 ease-expo hover:-translate-y-1.5 hover:-rotate-12 hover:scale-125 hover:brightness-125 md:h-14 md:w-14"
-            style={{ color: orb.color, filter: `drop-shadow(0 0 14px ${orb.color}88) drop-shadow(0 3px 8px rgb(0 0 0 / 0.6))` }}
+            style={{ color: orb.color, filter: glow(orb.color) }}
           />
         </div>
       </div>
@@ -104,14 +96,22 @@ export default function Hero({ ready }) {
 
   // Intro once the preloader lifts
   useGSAP(
-    () => {
+    (_ctx, contextSafe) => {
       if (!ready) return;
-      gsap
+      // The preloader's flying logos dispatch "logos-landed"; reveal the real ones inside this
+      // component's own GSAP context (a set made by the preloader would be reverted when it unmounts).
+      const land = contextSafe(() => gsap.set(".hero-chip-inner", { scale: 1, opacity: 1 }));
+      window.addEventListener("logos-landed", land);
+      const tl = gsap
         .timeline({ defaults: { ease: "expo.out" } })
         .to(".hero-char", { yPercent: 0, duration: 1.4, stagger: 0.045 })
         .to(".hero-line", { scaleX: 1, duration: 1.4, ease: "expo.inOut" }, 0.2)
-        .to(".hero-fade", { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.6)
-        .to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 1, stagger: 0.1, ease: "back.out(2)" }, 0.9);
+        .to(".hero-fade", { opacity: 1, y: 0, duration: 1.1, stagger: 0.08 }, 0.6);
+      // When the preloader flies its logos into place, it reveals these itself on landing.
+      if (!window.__logoFlight) {
+        tl.to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 1, stagger: 0.1, ease: "back.out(2)" }, 0.9);
+      }
+      return () => window.removeEventListener("logos-landed", land);
     },
     { scope: root, dependencies: [ready] }
   );

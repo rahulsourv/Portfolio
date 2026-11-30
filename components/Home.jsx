@@ -17,7 +17,8 @@ import { scrollToTarget } from "./SmoothScroll";
 export default function Home() {
   // Preloader only on the first page view of a visit, not when returning from a project page.
   const [ready, setReady] = useState(() => introPlayed());
-  const [showLoader, setShowLoader] = useState(() => !introPlayed());
+  // Decided once per mount; the preloader hides itself when done but stays mounted (see Preloader).
+  const [showLoader] = useState(() => !introPlayed());
 
   useEffect(() => {
     if (!ready) return;
@@ -42,7 +43,6 @@ export default function Home() {
             markIntroPlayed();
             setReady(true);
           }}
-          onDone={() => setShowLoader(false)}
         />
       )}
       <Nav ready={ready} />
