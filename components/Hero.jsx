@@ -81,6 +81,7 @@ export default function Hero({ ready }) {
       gsap.set(".hero-fade", { opacity: 0, y: 30 });
       gsap.set(".hero-line", { scaleX: 0 });
       gsap.set(".hero-chip-inner", { scale: 0, opacity: 0 });
+      gsap.set(".hero-tagline", { opacity: 0, y: 30 });
 
       const st = { trigger: root.current, start: "top top", end: "bottom top", scrub: true };
       gsap.to(".hero-row-1", { xPercent: -10, ease: "none", scrollTrigger: st });
@@ -101,7 +102,10 @@ export default function Hero({ ready }) {
       // The preloader's flying logos dispatch "logos-landed"; reveal the real ones inside this
       // component's own GSAP context (a set made by the preloader would be reverted when it unmounts).
       const land = contextSafe(() => gsap.set(".hero-chip-inner", { scale: 1, opacity: 1 }));
+      // the loader tagline crossfades into this one as it arrives
+      const landTagline = contextSafe(() => gsap.to(".hero-tagline", { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" }));
       window.addEventListener("logos-landed", land);
+      window.addEventListener("tagline-landed", landTagline);
       const tl = gsap
         .timeline({ defaults: { ease: "expo.out" } })
         .to(".hero-char", { yPercent: 0, duration: 1.4, stagger: 0.045 })
@@ -110,8 +114,12 @@ export default function Hero({ ready }) {
       // When the preloader flies its logos into place, it reveals these itself on landing.
       if (!window.__logoFlight) {
         tl.to(".hero-chip-inner", { scale: 1, opacity: 1, duration: 1, stagger: 0.1, ease: "back.out(2)" }, 0.9);
+        tl.to(".hero-tagline", { opacity: 1, y: 0, duration: 1.1 }, 0.6);
       }
-      return () => window.removeEventListener("logos-landed", land);
+      return () => {
+        window.removeEventListener("logos-landed", land);
+        window.removeEventListener("tagline-landed", landTagline);
+      };
     },
     { scope: root, dependencies: [ready] }
   );
@@ -176,7 +184,7 @@ export default function Hero({ ready }) {
             <Split text={profile.firstName} />
           </span>
           <span className="hero-row-2 flex items-end justify-end gap-[3vw] text-[21vw] md:text-[19vw]">
-            <span className="hero-fade mb-[2.2vw] hidden max-w-[17ch] font-serif text-[2.1vw] font-normal normal-case italic leading-[1.05] tracking-normal text-bone/80 md:block">
+            <span className="hero-tagline mb-[2.2vw] hidden max-w-[17ch] font-serif text-[2.1vw] font-normal normal-case italic leading-[1.05] tracking-normal text-bone/80 md:block">
               building web apps end to end, from <span className="text-brand">pixels</span> to APIs
             </span>
             <Split text={profile.lastName} />

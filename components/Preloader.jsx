@@ -7,7 +7,8 @@ import { STACK, glow } from "@/lib/stack";
 
 gsap.registerPlugin(useGSAP);
 
-const words = ["Design", "Code", "Motion", "Ship"];
+// Loader tagline; *word* = highlighted. Flies into the hero's italic tagline when loading ends.
+const TAGLINE = "Building web apps end to end, from *pixels* to APIs.";
 
 /*
  * Loading screen. The five stack logos appear here first; when loading finishes and the curtain
@@ -17,6 +18,7 @@ const words = ["Design", "Code", "Motion", "Ship"];
 export default function Preloader({ onReveal, onDone }) {
   const root = useRef(null);
   const flyRef = useRef(null);
+  const textRef = useRef(null);
   const [count, setCount] = useState(0);
   // Once finished we render nothing but stay mounted: unmounting would revert this GSAP context,
   // which also resets the hero intro that was kicked off from this timeline's callbacks.
@@ -43,6 +45,18 @@ export default function Preloader({ onReveal, onDone }) {
         };
       };
 
+      // Hero tagline is desktop-only; where it's hidden (zero size) the loader text just fades in place.
+      const taglineDelta = () => {
+        const target = document.querySelector("#top .hero-tagline")?.getBoundingClientRect();
+        const from = textRef.current.getBoundingClientRect();
+        if (!target || !target.width || !from.width) return { x: 0, y: 0, s: 1 };
+        return {
+          x: target.left + target.width / 2 - (from.left + from.width / 2),
+          y: target.top + target.height / 2 - (from.top + from.height / 2),
+          s: target.width / from.width,
+        };
+      };
+
       const counter = { v: 0 };
       const tl = gsap.timeline();
 
@@ -58,7 +72,8 @@ export default function Preloader({ onReveal, onDone }) {
           0.1
         )
         .to(".pl-bar", { scaleX: 1, duration: 2.4, ease: "power3.inOut" }, 0.1)
-        .to(".pl-words", { yPercent: -75, duration: 2.2, ease: "power3.inOut" }, 0.2)
+        // tagline rises in word by word while loading
+        .from(textRef.current.querySelectorAll(".pl-w"), { yPercent: 115, duration: 0.9, ease: "expo.out", stagger: 0.07 }, 0.3)
         // logos pop in one by one while loading
         .from(flyers, { scale: 0, opacity: 0, y: 24, duration: 0.8, ease: "back.out(2)", stagger: 0.3 }, 0.35)
         .to(".pl-fade", { opacity: 0, y: -24, duration: 0.5, ease: "power2.in", stagger: 0.04 }, "+=0.15")
@@ -77,6 +92,21 @@ export default function Preloader({ onReveal, onDone }) {
           },
           "lift"
         )
+        // tagline flies onto the hero's italic tagline, then crossfades into it (different style there)
+        .to(
+          textRef.current,
+          {
+            // relative (+=) because the element already carries a -50% translate for centring
+            x: () => `+=${taglineDelta().x}`,
+            y: () => `+=${taglineDelta().y}`,
+            scale: () => taglineDelta().s,
+            duration: 1.35,
+            ease: "expo.inOut",
+          },
+          "lift"
+        )
+        .to(textRef.current, { opacity: 0, duration: 0.45, ease: "power2.in" }, "lift+=0.95")
+        .call(() => window.dispatchEvent(new Event("tagline-landed")), null, "lift+=0.95")
         .call(
           () => {
             document.documentElement.classList.remove("is-loading");
@@ -116,20 +146,6 @@ export default function Preloader({ onReveal, onDone }) {
           </span>
         </div>
 
-        <div className="pl-fade flex items-center gap-4 font-display text-4xl font-semibold tracking-tight md:text-6xl">
-          <span className="text-muted">We</span>
-          <span className="relative h-[1.1em] overflow-hidden">
-            <span className="pl-words flex flex-col">
-              {words.map((w) => (
-                <span key={w} className="block h-[1.1em] leading-[1.1em]">
-                  {w}
-                  <span className="text-brand">.</span>
-                </span>
-              ))}
-            </span>
-          </span>
-        </div>
-
         <div className="pl-fade">
           <div className="mb-4 h-px w-full bg-line">
             <div className="pl-bar h-px w-full origin-left scale-x-0 bg-brand" />
@@ -143,6 +159,20 @@ export default function Preloader({ onReveal, onDone }) {
           </div>
         </div>
       </div>
+
+      {/* Flying tagline — outside the clipped curtain so it stays visible while it lifts */}
+      <p
+        ref={textRef}
+        className="pointer-events-none fixed left-5 top-[46%] z-[111] max-w-[13ch] -translate-y-1/2 font-display text-[9.5vw] font-semibold leading-[1.02] tracking-[-0.03em] md:left-10 md:top-1/2 md:max-w-[14ch] md:text-[4.4vw]"
+      >
+        {TAGLINE.split(" ").map((w, i) => (
+          <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <span className={`pl-w inline-block ${w.startsWith("*") ? "font-serif font-normal italic text-brand" : ""}`}>
+              {w.replace(/\*/g, "")}&nbsp;
+            </span>
+          </span>
+        ))}
+      </p>
 
       {/* Flying logos — outside the clipped curtain so they stay visible while it lifts */}
       <div
