@@ -11,6 +11,7 @@ import { Magnetic, ArrowUpRight } from "./ui";
 import { scrollToTarget } from "./SmoothScroll";
 import GradientASCII from "./GradientASCII";
 import Tagline from "./Tagline";
+import { useTheme } from "@/lib/theme";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -62,6 +63,7 @@ function Split({ text, className }) {
 
 export default function Hero({ ready }) {
   const root = useRef(null);
+  const theme = useTheme();
 
   // Pointer-driven parallax (framer)
   const mx = useMotionValue(0);
@@ -143,6 +145,7 @@ export default function Hero({ ready }) {
             gradientOpacity={0.85}
             scrambleRadius={0.12}
             clickEffect="wave"
+            lightMode={theme === "light"}
           />
         )}
       </div>
@@ -150,7 +153,10 @@ export default function Hero({ ready }) {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(ellipse 70% 45% at 50% 55%, rgb(5 8 20 / 0.7), rgb(5 8 20 / 0.25) 60%, transparent 85%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 45% at 50% 55%, color-mix(in srgb, var(--color-ink) 70%, transparent), color-mix(in srgb, var(--color-ink) 25%, transparent) 60%, transparent 85%)",
+        }}
       />
       {/* top fade is tall enough to sit behind the stack band, so blue logos (CSS, TS, MySQL) stay legible */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[38%] bg-linear-to-b from-ink from-35% via-ink/80 to-transparent" />

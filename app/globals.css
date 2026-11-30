@@ -14,6 +14,28 @@
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Light theme — same token names, so every utility (bg-ink, text-bone, border-line…) flips. */
+[data-theme="light"] {
+  --color-ink: #f4f6fb;
+  --color-ink-2: #e9edf6;
+  --color-ink-3: #dde3f0;
+  --color-bone: #0a1120;
+  --color-muted: #5a6478;
+  --color-brand: #0878c9;
+  --color-line: rgb(10 17 32 / 0.12);
+}
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* smooth colour cross-fade while switching themes */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease !important;
+}
+
 @theme inline {
   --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
@@ -125,12 +147,12 @@ html.lenis body {
 
 .text-outline {
   color: transparent;
-  -webkit-text-stroke: 1px rgb(246 248 255 / 0.18);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-bone) 18%, transparent);
 }
 
 .text-outline-dark {
   color: transparent;
-  -webkit-text-stroke: 1px rgb(5 8 20 / 0.15);
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-ink) 15%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

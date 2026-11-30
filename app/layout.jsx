@@ -2,6 +2,7 @@ import { Syne, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Cursor from "@/components/Cursor";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 
 const syne = Syne({
   subsets: ["latin"],
@@ -39,6 +40,10 @@ export default function RootLayout({ children }) {
       className={`${syne.variable} ${geist.variable} ${geistMono.variable} ${instrument.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* apply a saved light theme before first paint (dark is the default) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
         <Cursor />

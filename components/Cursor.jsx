@@ -131,7 +131,7 @@ export default function Cursor() {
       {/* Precise pointer dot */}
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed left-0 top-0 z-[121] h-1.5 w-1.5 rounded-full bg-bone mix-blend-difference"
+        className="pointer-events-none fixed left-0 top-0 z-[121] h-1.5 w-1.5 rounded-full bg-white mix-blend-difference"
         style={{ x, y, translateX: "-50%", translateY: "-50%", opacity: hidden || label ? 0 : 1 }}
       />
 
