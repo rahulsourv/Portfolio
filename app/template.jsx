@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 
-// Re-mounts on every navigation: a curtain lifts to reveal the new page.
+// Re-mounts on every navigation: one sheet lifts off to reveal the new page.
+// Under reduced motion MotionConfig (SmoothScroll) skips the transform, so the sheet is simply gone.
 export default function Template({ children }) {
   return (
     <>
@@ -10,17 +11,9 @@ export default function Template({ children }) {
         aria-hidden
         initial={{ scaleY: 1 }}
         animate={{ scaleY: 0 }}
-        transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1], delay: 0.05 }}
+        transition={{ duration: 0.55, ease: [0.32, 0.72, 0, 1] }}
         style={{ originY: 0 }}
-        className="pointer-events-none fixed inset-0 z-[105] bg-brand"
-      />
-      <motion.div
-        aria-hidden
-        initial={{ scaleY: 1 }}
-        animate={{ scaleY: 0 }}
-        transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1], delay: 0.15 }}
-        style={{ originY: 0 }}
-        className="pointer-events-none fixed inset-0 z-[104] bg-ink-2"
+        className="pointer-events-none fixed inset-0 z-[105] bg-ink-2"
       />
       {children}
     </>

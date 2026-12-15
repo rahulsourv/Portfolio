@@ -1,7 +1,5 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
 import {
   SiReact,
   SiJavascript,
@@ -41,8 +39,12 @@ import {
 } from "react-icons/tb";
 import { VscVscode } from "react-icons/vsc";
 import { FaJava } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { toolkit } from "@/lib/data";
-import { SectionLabel, RevealWords } from "./ui";
+import { sceneState } from "@/lib/scene-state";
+import { STACK_PROPS } from "./three/teletext";
+import { Chapter, ChapterHead } from "./Chapter";
 
 // name -> [Icon, brand colour]. No colour = concept icon (no official logo), drawn in bone.
 const ICONS = {
@@ -83,120 +85,114 @@ const ICONS = {
   "Complexity Analysis": [TbChartLine],
 };
 
-const tileVariants = {
-  hidden: { opacity: 0, scale: 0.6, y: 12 },
-  show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 260, damping: 20 } },
-};
-
-function LogoTile({ name }) {
+function Tool({ name }) {
   const [Icon, color] = ICONS[name] ?? [TbCube];
-  const brand = Boolean(color);
-
   return (
-    <motion.li variants={tileVariants} className="group/tile relative">
-      <div
-        role="img"
-        aria-label={name}
-        tabIndex={0}
-        style={{ "--brand": color ?? "#38bdf8" }}
-        className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-ink/60 outline-none transition-all duration-300 ease-expo hover:-translate-y-1 hover:border-[var(--brand)] hover:shadow-[0_10px_30px_-10px_var(--brand)] focus-visible:-translate-y-1 focus-visible:border-[var(--brand)] md:h-16 md:w-16"
-      >
-        <Icon
-          aria-hidden
-          className={`h-7 w-7 transition-all duration-300 group-hover/tile:scale-110 md:h-8 md:w-8 ${
-            brand ? "" : "text-bone/70 group-hover/tile:text-brand"
-          }`}
-          style={brand ? { color } : undefined}
-        />
-      </div>
-      {/* Name appears only on hover / focus — the tile itself is logo-only */}
-      <span className="pointer-events-none absolute -top-9 left-1/2 z-10 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-md bg-bone px-2 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink opacity-0 transition-all duration-200 group-hover/tile:translate-y-0 group-hover/tile:opacity-100 group-focus-within/tile:translate-y-0 group-focus-within/tile:opacity-100">
-        {name}
-      </span>
-    </motion.li>
+    <li className="flex items-center gap-2 rounded-[4px] border border-line px-2.5 py-1.5 text-[13px]">
+      <Icon aria-hidden className={`h-4 w-4 shrink-0 ${color ? "" : "text-bone/70"}`} style={color ? { color } : undefined} />
+      {name}
+    </li>
   );
 }
 
-function SpotlightCard({ group, index }) {
-  const ref = useRef(null);
-
-  const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    ref.current.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    ref.current.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onPointerMove={onMove}
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-10% 0px" }}
-      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: (index % 3) * 0.08 }}
-      className="group relative rounded-2xl border border-line bg-ink-2/60 p-7 md:p-8"
-    >
-      <div
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(420px circle at var(--mx) var(--my), rgb(56 189 248 / 0.14), transparent 60%)",
-        }}
-      />
-      <div className="relative">
-        <div className="flex items-center justify-between">
-          <h3 className="font-display text-2xl font-semibold tracking-tight">{group.title}</h3>
-          <span className="font-mono text-[11px] text-muted">0{index + 1}</span>
-        </div>
-        <motion.ul
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-10% 0px" }}
-          transition={{ staggerChildren: 0.05, delayChildren: 0.2 + (index % 3) * 0.08 }}
-          className="mt-10 flex flex-wrap gap-3"
-        >
-          {group.items.map((item) => (
-            <LogoTile key={item} name={item} />
-          ))}
-        </motion.ul>
-      </div>
-    </motion.div>
-  );
-}
-
+/*
+ * Stack. Every layer of the stack lives in a piece of the bench: the console is the frontend, the
+ * circuit board the backend, the cassette deck the databases… Click a piece in the 3D scene (or a
+ * key on the remote) and the big TV tunes to that layer's teletext page.
+ */
 export default function Toolkit() {
   const root = useRef(null);
-  const { scrollYProgress } = useScroll({ target: root, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["-15%", "5%"]);
+  const [selected, setSelected] = useState(0);
+  const [hover, setHover] = useState(null);
+
+  useEffect(() => {
+    const st = ScrollTrigger.create({
+      trigger: root.current,
+      start: "top 55%",
+      end: "bottom 45%",
+      onToggle: (self) => {
+        sceneState.stack.active = self.isActive;
+        if (!self.isActive) sceneState.stack.hover = null;
+        sceneState.screen = self.isActive ? `s:${sceneState.stack.selected}` : null;
+      },
+    });
+    const onPick = (e) => setSelected(e.detail);
+    const onHover = (e) => setHover(e.detail);
+    window.addEventListener("bench-pick", onPick);
+    window.addEventListener("bench-hover", onHover);
+    return () => {
+      st.kill();
+      sceneState.stack.active = false;
+      window.removeEventListener("bench-pick", onPick);
+      window.removeEventListener("bench-hover", onHover);
+    };
+  }, []);
+
+  useEffect(() => {
+    sceneState.stack.selected = selected;
+    if (sceneState.stack.active) sceneState.screen = `s:${selected}`;
+  }, [selected]);
+
+  const hoverIndex = hover ? STACK_PROPS.indexOf(hover) : -1; // a bench piece under the pointer lights its button
 
   return (
-    <section ref={root} className="relative overflow-hidden px-5 py-28 md:px-10 md:py-40">
-      <motion.div
-        aria-hidden
-        style={{ x }}
-        className="text-outline pointer-events-none absolute left-0 top-10 whitespace-nowrap font-display text-[22vw] font-bold uppercase leading-none tracking-tighter"
-      >
-        Toolkit · Toolkit
-      </motion.div>
+    <div ref={root}>
+      <Chapter id="stack" scene="8.3,8.6" side="right">
+        <div className="panel w-full max-w-[400px] p-6 md:p-7">
+          <ChapterHead title="What I work with." />
+          <p className="mt-3 text-[15px] leading-relaxed text-bone/70 max-md:hidden">
+            Six layers, front to back. Pick one and the big screen shows its skills.
+          </p>
 
-      <div className="relative">
-        <SectionLabel index="04">Toolkit</SectionLabel>
-        <h2 className="mt-8 max-w-4xl font-display text-6xl font-semibold leading-[0.92] tracking-[-0.04em] md:text-8xl">
-          <RevealWords text="The stack I" className="block" />
-          <span className="block">
-            <RevealWords text="reach for" delay={0.08} />{" "}
-            <span className="font-serif font-normal italic text-brand">
-              <RevealWords text="daily." delay={0.16} />
-            </span>
-          </span>
-        </h2>
+          {/* phones: the panel would cover the TV, so every layer is listed right here */}
+          <dl className="mt-5 space-y-4 md:hidden">
+            {toolkit.map((g) => (
+              <div key={g.title}>
+                <dt className="text-sm font-semibold">{g.title}</dt>
+                <dd>
+                  <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={`${g.title} skills`}>
+                    {g.items.map((item) => (
+                      <Tool key={item} name={item} />
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-        <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-2 lg:grid-cols-3">
-          {toolkit.map((g, i) => (
-            <SpotlightCard key={g.title} group={g} index={i} />
-          ))}
+          <div role="group" aria-label="Stack layers" className="mt-5 grid grid-cols-2 gap-2 max-md:hidden">
+            {toolkit.map((g, i) => {
+              const on = i === selected;
+              const lit = i === hoverIndex;
+              return (
+                <button
+                  key={g.title}
+                  onClick={() => setSelected(i)}
+                  aria-pressed={on}
+                  onMouseEnter={() => (sceneState.stack.hover = STACK_PROPS[i])}
+                  onMouseLeave={() => (sceneState.stack.hover = null)}
+                  className={`rounded-[4px] border px-3 py-2.5 text-left transition-all duration-300 ease-expo hover:-translate-y-0.5 active:translate-y-0 ${
+                    on ? "border-brand bg-brand text-on-brand" : lit ? "border-bone/60" : "border-line hover:border-bone/50"
+                  }`}
+                >
+                  <span className={`block text-xs ${on ? "text-on-brand" : "text-muted"}`}>
+                    {g.items.length} skills
+                  </span>
+                  <span className="mt-0.5 block text-sm font-semibold">{g.title}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* the selected layer as a list too: recruiters scan these words */}
+          <p className="hud mt-5 max-md:hidden">{toolkit[selected].title}</p>
+          <ul className="mt-2 flex min-h-[6.5rem] flex-wrap content-start gap-1.5 max-md:hidden" aria-label={`${toolkit[selected].title} skills`}>
+            {toolkit[selected].items.map((item) => (
+              <Tool key={item} name={item} />
+            ))}
+          </ul>
         </div>
-      </div>
-    </section>
+      </Chapter>
+    </div>
   );
 }

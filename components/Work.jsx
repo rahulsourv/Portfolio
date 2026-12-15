@@ -1,165 +1,152 @@
 "use client";
 
-import { useRef } from "react";
-import Image from "next/image";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { AnimatePresence, motion } from "framer-motion";
 import { projects } from "@/lib/data";
-import { SectionLabel, ArrowUpRight, RevealWords } from "./ui";
+import { sceneState } from "@/lib/scene-state";
+import { ArrowUpRight } from "./ui";
+import { ChapterHead } from "./Chapter";
+import { scrollToTarget } from "./SmoothScroll";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-function ProjectCard({ p }) {
-  return (
-    <article className="work-card w-[84vw] shrink-0 md:w-[68vw] lg:w-[min(58vw,84vh)]">
-      <Link href={`/work/${p.slug}`} data-cursor="View" className="group block">
-        <div className="work-frame relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-ink-2">
-          <div className="absolute inset-0">
-            <Image
-              src={p.image}
-              alt={`${p.title} — ${p.type}`}
-              fill
-              loading="eager"
-              sizes="(min-width: 1024px) 64vw, 100vw"
-              className="object-cover object-top transition-transform duration-[1.2s] ease-expo group-hover:scale-[1.06]"
-            />
-          </div>
-          <div className="absolute inset-0 bg-linear-to-t from-ink/70 via-transparent to-ink/20" />
-          <div className="absolute inset-x-0 top-0 flex items-center justify-between p-5 font-mono text-[11px] uppercase tracking-[0.18em]">
-            <span className="rounded-full bg-ink/60 px-3 py-1.5 backdrop-blur-md">
-              {p.id} / {String(projects.length).padStart(2, "0")}
-            </span>
-            <span className="rounded-full bg-ink/60 px-3 py-1.5 backdrop-blur-md">{p.year}</span>
-          </div>
-          <div className="absolute bottom-5 right-5 flex h-14 w-14 scale-0 items-center justify-center rounded-full bg-brand text-ink transition-transform duration-500 ease-expo group-hover:scale-100">
-            <ArrowUpRight className="h-6 w-6" />
-          </div>
-        </div>
-      </Link>
+const ease = [0.16, 1, 0.3, 1];
+// scroll distance each project holds while the section is pinned, in screen heights
+const PER_PROJECT = 0.65;
 
-      <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div>
-          <h3 className="font-display text-3xl font-semibold tracking-tight md:text-4xl lg:whitespace-nowrap">
-            <Link href={`/work/${p.slug}`} className="transition-colors hover:text-brand">
-              {p.title}
-            </Link>
-          </h3>
-          <p className="mt-2 text-bone/60">
-            {p.type} · <span className="font-serif text-lg italic text-brand">{p.role}</span>
-          </p>
-        </div>
-        <ul className="flex max-w-xs flex-wrap gap-1.5 md:justify-end">
-          {p.tech.map((t) => (
-            <li key={t} className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-              {t}
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p className="mt-3 line-clamp-3 max-w-2xl text-[15px] leading-relaxed text-bone/60 md:text-base lg:line-clamp-2">{p.description}</p>
-      <div className="mt-5 flex items-center gap-6 text-sm">
-        <Link href={`/work/${p.slug}`} className="group inline-flex items-center gap-2 text-bone">
-          <span className="border-b border-brand pb-0.5">Case study</span>
-          <span className="transition-transform duration-500 group-hover:translate-x-1">→</span>
-        </Link>
-        <a href={p.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-bone/50 transition-colors hover:text-bone">
-          Live site <ArrowUpRight className="h-3.5 w-3.5" />
-        </a>
-      </div>
-    </article>
-  );
-}
-
+/*
+ * Selected work. The section pins for ~2/3 of a screen-height per project; the laptop in the 3D scene
+ * zooms in and its screen becomes the gallery, wiping to each project's screenshot in turn.
+ * The DOM only carries the words and links.
+ */
 export default function Work() {
   const root = useRef(null);
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
-
-      // Every screen size: pinned section, vertical scroll drives the cards sideways
-      mm.add("all", () => {
-        const track = root.current.querySelector(".work-track");
-        const distance = () => track.scrollWidth - window.innerWidth;
-
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".work-pin",
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            anticipatePin: 1,
-            scrub: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => gsap.set(".work-progress", { scaleX: self.progress }),
-          },
-        });
-
-        // Parallax moves the whole framed screenshot (never the image inside it), so the
-        // screenshot always fills its 16:10 box exactly — no zoom, no cropped edges.
-        gsap.utils.toArray(".work-card").forEach((card, i) => {
-          gsap.fromTo(
-            card.querySelector(".work-frame"),
-            { y: i % 2 ? -36 : 36 },
-            {
-              y: i % 2 ? 36 : -36,
-              ease: "none",
-              scrollTrigger: {
-                trigger: card,
-                containerAnimation: tween,
-                start: "left right",
-                end: "right left",
-                scrub: true,
-              },
-            }
-          );
-        });
+      const n = projects.length;
+      ScrollTrigger.create({
+        trigger: ".work-pin",
+        start: "top top",
+        end: () => `+=${window.innerHeight * n * PER_PROJECT}`,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const i = Math.min(n - 1, Math.floor(self.progress * n));
+          gsap.set(".work-progress", { scaleX: self.progress });
+          if (i !== activeRef.current) {
+            activeRef.current = i;
+            setActive(i);
+          }
+          // onUpdate can also fire on the way out (after onToggle), so only claim the screen inside
+          if (self.isActive) sceneState.project = i;
+        },
+        onToggle: (self) => {
+          // outside the section the laptop goes back to the code editor
+          sceneState.project = self.isActive ? activeRef.current : -1;
+        },
+        // arriving by a jump (keyboard, channel list, reload mid-page) fires no update, so sync here too
+        onRefresh: (self) => {
+          if (self.isActive) sceneState.project = activeRef.current;
+        },
       });
-
-      return () => mm.revert();
     },
     { scope: root }
   );
 
-  return (
-    <section id="work" ref={root} className="relative">
-      <div className="work-pin relative flex h-[100svh] flex-col justify-center overflow-hidden">
-        <div className="work-track flex flex-row items-center gap-8 pl-5 pr-[8vw] md:gap-12 md:pl-10 lg:gap-[6vw]">
-          {/* Intro panel */}
-          <div className="w-[78vw] shrink-0 md:w-[48vw] lg:w-[34vw]">
-            <SectionLabel index="02">Selected Work</SectionLabel>
-            <h2 className="mt-8 font-display text-[13vw] font-semibold leading-[0.92] tracking-[-0.04em] md:text-[9vw] lg:text-[7vw]">
-              <RevealWords text="Things I've" className="block" />
-              <span className="block">
-                <RevealWords text="built" delay={0.1} />{" "}
-                <span className="font-serif font-normal italic text-brand">
-                  <RevealWords text="lately." delay={0.15} />
-                </span>
-              </span>
-            </h2>
-            <p className="mt-8 max-w-sm text-bone/60">
-              Production sites and full-stack apps — from component systems to deployment on Vercel.
-            </p>
-            <div className="mt-10 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-              Scroll
-              <span className="relative h-px w-16 overflow-hidden bg-line">
-                <span className="absolute inset-0 origin-left animate-[slide_1.8s_ease-in-out_infinite] bg-brand" />
-              </span>
-            </div>
-          </div>
+  // jump to a project: each one owns one screen-height of the pinned scroll
+  const goTo = (i) => {
+    const st = ScrollTrigger.getAll().find((s) => s.trigger === root.current.querySelector(".work-pin"));
+    if (!st) return;
+    const y = st.start + (st.end - st.start) * ((i + 0.5) / projects.length);
+    scrollToTarget(y);
+  };
 
-          {projects.map((p) => (
-            <ProjectCard key={p.id} p={p} />
-          ))}
+  const p = projects[active];
+
+  return (
+    <section id="work" ref={root} data-scene="4,6" className="relative">
+      <div className="work-pin relative h-[100svh] overflow-hidden">
+        <div className="relative flex h-full flex-col justify-end px-5 pb-24 pt-24 md:justify-center md:px-10 md:pb-20">
+          <div className="panel w-full max-w-[560px] p-6 md:p-8">
+          <ChapterHead title="Four builds, from storefront to journal." />
+
+          {/* fixed height: projects swap inside it without moving the buttons below */}
+          <div className="relative mt-6 h-[13.5rem] overflow-hidden border-t border-line pt-6 md:h-[16.25rem]">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.article
+                key={p.slug}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.4, ease } }}
+                exit={{ opacity: 0, y: -8, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }}
+              >
+                <p className="hud">
+                  <span className="data !text-signal">{p.id}</span> of {String(projects.length).padStart(2, "0")}, {p.year}. {p.status}
+                </p>
+                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight md:text-4xl">
+                  <Link href={`/work/${p.slug}`} className="transition-colors hover:text-signal">
+                    {p.title}
+                  </Link>
+                </h3>
+                <p className="mt-2 text-bone/70">
+                  {p.type}. <span className="text-signal">{p.role}</span>
+                </p>
+                <p className="mt-4 line-clamp-3 text-[15px] leading-relaxed text-bone/70">{p.description}</p>
+                <ul className="mt-4 hidden h-[1.75rem] flex-wrap gap-1.5 overflow-hidden md:flex" aria-label="Built with">
+                  {p.tech.map((t) => (
+                    <li key={t} className="rounded-full border border-line px-2.5 py-1 text-xs text-bone/70">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </motion.article>
+            </AnimatePresence>
+          </div>
+          <div className="mt-5 flex items-center gap-3">
+            <Link href={`/work/${p.slug}`} data-cursor="View" className="btn whitespace-nowrap max-sm:flex-1">
+              Case study
+            </Link>
+            <a href={p.url} target="_blank" rel="noreferrer" className="btn-ghost whitespace-nowrap max-sm:flex-1">
+              Live site <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
+          </div>
         </div>
 
-        {/* Progress bar */}
-        <div className="absolute inset-x-5 bottom-6 h-px bg-line md:inset-x-10 md:bottom-8">
-          <div className="work-progress h-px origin-left scale-x-0 bg-brand" />
+        {/* the laptop screen itself opens the case study */}
+        <Link
+          href={`/work/${p.slug}`}
+          data-cursor="View"
+          aria-label={`${p.title} case study`}
+          className="absolute right-[6%] top-[22%] hidden h-[52%] w-[46%] md:block"
+        />
+
+        {/* project index + progress */}
+        <div className="absolute inset-x-5 bottom-6 md:inset-x-10 md:bottom-8 md:pr-14">
+          <ol className="hud mb-1 flex gap-1 md:justify-end md:gap-4" aria-label="Projects">
+            {projects.map((q, i) => (
+              <li key={q.slug} className="max-sm:flex-1">
+                <button
+                  onClick={() => goTo(i)}
+                  aria-label={q.title}
+                  className={`flex min-h-[44px] w-full items-center justify-center gap-1.5 transition-colors sm:justify-start ${i === active ? "text-bone" : "text-muted hover:text-bone/80"}`}
+                  aria-current={i === active ? "true" : undefined}
+                >
+                  <span className="data !text-signal">{q.id}</span> <span className="hidden sm:inline">{q.title}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div className="h-px bg-line">
+            <div className="work-progress h-px origin-left scale-x-0 bg-brand" />
+          </div>
         </div>
       </div>
     </section>

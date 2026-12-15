@@ -155,7 +155,7 @@ export default function Cursor() {
               backdropFilter: backdrop,
               WebkitBackdropFilter: backdrop,
               background: label
-                ? "linear-gradient(160deg, rgb(56 189 248 / 0.22), rgb(30 63 216 / 0.12))"
+                ? "linear-gradient(160deg, rgb(255 107 44 / 0.22), rgb(194 65 12 / 0.12))"
                 : "linear-gradient(160deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.02) 45%, rgb(255 255 255 / 0.07))",
               // Borderless: no rim lines or outline, just a soft inner glow and a drop shadow.
               // NOTE: never add mix-blend-mode inside this pane — a blend mode turns the parent into an

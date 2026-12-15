@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
+import { MotionConfig } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -21,7 +22,6 @@ export default function SmoothScroll({ children }) {
       smoothWheel: true,
     });
     window.__lenis = lenis;
-    if (document.documentElement.classList.contains("is-loading")) lenis.stop();
 
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time) => lenis.raf(time * 1000);
@@ -51,15 +51,16 @@ export default function SmoothScroll({ children }) {
     };
   }, [pathname]);
 
-  return children;
+  // Framer Motion skips transform/layout animation when the OS asks for reduced motion
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
 export function scrollToTarget(target, opts = {}) {
   const lenis = typeof window !== "undefined" ? window.__lenis : null;
   if (lenis) {
     lenis.scrollTo(target, { duration: 1.6, offset: 0, force: true, ...opts });
-  } else if (target === 0) {
-    window.scrollTo({ top: 0, behavior: opts.immediate ? "auto" : "smooth" });
+  } else if (typeof target === "number") {
+    window.scrollTo({ top: target, behavior: opts.immediate ? "auto" : "smooth" });
   } else {
     document.querySelector(target)?.scrollIntoView({ behavior: opts.immediate ? "auto" : "smooth" });
   }

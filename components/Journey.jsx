@@ -1,54 +1,126 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { journey } from "@/lib/data";
-import { SectionLabel, RevealWords } from "./ui";
+import { sceneState } from "@/lib/scene-state";
+import { ChapterHead } from "./Chapter";
+import { scrollToTarget } from "./SmoothScroll";
 
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+// scroll distance each entry holds while pinned, in screen heights
+const PER_ENTRY = 0.7;
+
+/*
+ * Journey. The section pins for ~0.7 screen-height per entry and the big TV shows each one as a
+ * teletext page (components/three/teletext.js). The panel on the right is the channel list:
+ * where you are, and a way to jump.
+ */
 export default function Journey() {
-  return (
-    <section id="journey" className="relative px-5 py-28 md:px-10 md:py-40">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end md:gap-8">
-        <div>
-          <SectionLabel index="03">Journey</SectionLabel>
-          <h2 className="mt-8 font-display text-[15vw] font-semibold leading-[0.95] tracking-[-0.04em] md:text-8xl">
-            <RevealWords text="Experience" className="block" />
-            <span className="block font-serif font-normal italic text-brand">
-              <RevealWords text="& education" delay={0.1} />
-            </span>
-          </h2>
-        </div>
-        <p className="max-w-xs leading-relaxed text-bone/60">
-          Leading builds end-to-end while studying Information Technology at RCCIIT, Kolkata.
-        </p>
-      </div>
+  const root = useRef(null);
+  const [active, setActive] = useState(0);
+  const activeRef = useRef(0);
+  const n = journey.length;
 
-      <ul className="mt-14 border-t border-line md:mt-24">
-        {journey.map((j, i) => (
-          <motion.li
-            key={j.org}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-10% 0px" }}
-            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1], delay: i * 0.06 }}
-            className="group relative overflow-hidden border-b border-line"
-          >
-            {/* Fill sweep */}
-            <span className="absolute inset-0 origin-bottom scale-y-0 bg-bone transition-transform duration-700 ease-expo group-hover:scale-y-100" />
-            <div className="relative grid grid-cols-1 py-9 transition-colors duration-500 group-hover:text-ink md:grid-cols-12 md:items-center md:gap-6 md:px-6 md:py-10">
-              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted transition-colors duration-500 group-hover:text-ink/60 md:col-span-2">
-                {j.period}
-              </span>
-              <h3 className="mt-4 font-display text-[1.75rem] font-semibold leading-[1.08] tracking-tight transition-transform duration-700 ease-expo md:col-span-4 md:mt-0 md:text-4xl md:group-hover:translate-x-3">
-                {j.role}
-              </h3>
-              <span className="mt-1.5 font-serif text-xl italic text-brand md:col-span-3 md:mt-0 md:text-2xl">{j.org}</span>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-bone/55 transition-colors duration-500 group-hover:text-ink/70 md:col-span-3 md:mt-0">
-                {j.note}
-              </p>
+  useGSAP(
+    () => {
+      ScrollTrigger.create({
+        trigger: ".journey-pin",
+        start: "top top",
+        end: () => `+=${window.innerHeight * n * PER_ENTRY}`,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          const i = Math.min(n - 1, Math.floor(self.progress * n));
+          gsap.set(".journey-progress", { scaleY: self.progress });
+          if (i !== activeRef.current) {
+            activeRef.current = i;
+            setActive(i);
+          }
+          if (self.isActive) sceneState.screen = `j:${i}`;
+        },
+        onToggle: (self) => {
+          sceneState.screen = self.isActive ? `j:${activeRef.current}` : null;
+        },
+        onRefresh: (self) => {
+          if (self.isActive) sceneState.screen = `j:${activeRef.current}`;
+        },
+      });
+    },
+    { scope: root }
+  );
+
+  const goTo = (i) => {
+    const st = ScrollTrigger.getAll().find((s) => s.trigger === root.current.querySelector(".journey-pin"));
+    if (!st) return;
+    scrollToTarget(st.start + (st.end - st.start) * ((i + 0.5) / n));
+  };
+
+  const j = journey[active];
+
+  return (
+    <section id="journey" ref={root} data-scene="7,7.4" className="relative">
+      <div className="journey-pin relative h-[100svh] overflow-hidden">
+        <div className="flex h-full items-end justify-end px-5 pb-8 pt-24 md:items-center md:px-10 md:pb-16 md:pr-24">
+          <div className="panel w-full max-w-[400px] p-6 md:p-7">
+            <ChapterHead title="Experience and education." />
+            <p className="hud mt-3 hidden md:block">Each entry plays on the big screen. Scroll, or pick one.</p>
+
+            <ol className="relative mt-5 border-l border-line max-md:hidden">
+              <span aria-hidden className="journey-progress absolute -left-px top-0 h-full w-px origin-top scale-y-0 bg-brand" />
+              {journey.map((q, i) => {
+                const on = i === active;
+                return (
+                  <li key={q.org}>
+                    <button
+                      onClick={() => goTo(i)}
+                      aria-current={on ? "step" : undefined}
+                      className={`group flex w-full items-baseline gap-3 py-2 pl-4 text-left transition-colors ${on ? "text-bone" : "text-muted hover:text-bone"}`}
+                    >
+                      <span className={`data w-6 shrink-0 ${on ? "!text-signal" : ""}`}>{String(i + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0">
+                        <span className={`block font-display text-[15px] font-semibold leading-snug transition-transform duration-300 md:text-base ${on ? "translate-x-1" : "group-hover:translate-x-1"}`}>
+                          {q.role}
+                        </span>
+                        <span className="data block">{q.period}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* phones: channel keys plus the active entry (the TV is small there) */}
+            <div className="md:hidden">
+              <div className="mt-4 flex gap-2" role="group" aria-label="Entries">
+                {journey.map((q, i) => (
+                  <button
+                    key={q.org}
+                    onClick={() => goTo(i)}
+                    aria-label={q.role}
+                    aria-current={i === active ? "step" : undefined}
+                    className={`data h-11 flex-1 rounded-[4px] border ${i === active ? "border-brand bg-brand !text-on-brand" : "border-line"}`}
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </button>
+                ))}
+              </div>
+              {/* fixed height: entries of different length swap without moving the keys above */}
+              <div className="h-[9.5rem] overflow-hidden">
+                <p className="data mt-4">{j.period}</p>
+                <h3 className="mt-1 font-display text-lg font-semibold leading-snug">{j.role}</h3>
+                <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-bone/70">
+                  <span className="text-bone">{j.org}.</span> {j.note}
+                </p>
+              </div>
             </div>
-          </motion.li>
-        ))}
-      </ul>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,28 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette taken from the GradientASCII hero: royal blue → sky → ice → near-white */
-  --color-ink: #050814;
-  --color-ink-2: #0b1122;
-  --color-ink-3: #121a31;
-  --color-bone: #f6f8ff;
-  --color-muted: #8892ab;
-  --color-brand: #38bdf8;
-  --color-deep: #1e3fd8;
-  --color-ice: #a5d8ff;
-  --color-line: rgb(165 216 255 / 0.12);
+  /* After-hours repair bench: warm charcoal, paper white, and the amber phosphor of the laptop's
+     editor screen (components/three/editorTexture.js). brand = fills (buttons, chips) in both
+     themes; signal = the same amber as text, darkened on the light theme for contrast. */
+  --color-ink: #0e0c0a;
+  --color-ink-2: #171410;
+  --color-ink-3: #221e19;
+  --color-bone: #f0e9db;
+  --color-muted: #9d9283;
+  --color-brand: #ffb23e;
+  --color-signal: #ffb23e;
+  --color-on-brand: #1a0f02;
+  --color-deep: #b86e0c;
+  --color-ice: #ffd48a;
+  --color-line: rgb(240 233 219 / 0.12);
+  /* teletext channel colours, one per chapter, used only by the channel display */
+  --color-ch-cyan: #38f0ff;
+  --color-ch-green: #4cff6a;
+  --color-ch-yellow: #ffeb3b;
+  --color-ch-magenta: #ff4cf0;
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out-ui: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* Light theme — same token names, so every utility (bg-ink, text-bone, border-line…) flips. */
 [data-theme="light"] {
-  --color-ink: #f4f6fb;
-  --color-ink-2: #e9edf6;
-  --color-ink-3: #dde3f0;
-  --color-bone: #0a1120;
-  --color-muted: #5a6478;
-  --color-brand: #0878c9;
-  --color-line: rgb(10 17 32 / 0.12);
+  --color-ink: #ece6da;
+  --color-ink-2: #e3dccd;
+  --color-ink-3: #d7cfbd;
+  --color-bone: #1b1713;
+  --color-muted: #625849;
+  --color-signal: #8f4e00;
+  --color-line: rgb(27 23 19 / 0.14);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -37,17 +48,15 @@ html.theme-switching *::after {
 }
 
 @theme inline {
-  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 html {
   background: var(--color-ink);
   color-scheme: dark;
-  /* Reserve the scrollbar's space even while the preloader locks scrolling, so the layout doesn't
-     shift when scrolling unlocks (the preloader measures the hero to fly elements onto it). */
+  /* reserve the scrollbar's space so opening the menu (which stops scrolling) never shifts the page */
   scrollbar-gutter: stable;
 }
 
@@ -60,14 +69,24 @@ body {
   overflow-x: clip;
 }
 
-::selection {
-  background: var(--color-brand);
-  color: var(--color-ink);
+/* phone feel: no grey tap flash, no landscape font inflation, no double-tap delay on controls,
+   no text selection or callout when a control is long-pressed (content text stays selectable) */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
-
-html.is-loading,
-html.is-loading body {
-  overflow: hidden;
+a,
+button,
+[role="button"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+.btn,
+.btn-ghost {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Lenis */
@@ -113,48 +132,6 @@ html.lenis body {
   90% { transform: translate(-1%, 7%); }
 }
 
-@keyframes spin-rim {
-  to {
-    filter: hue-rotate(360deg);
-  }
-}
-
-/* Preloader start state lives in CSS so nothing flashes before GSAP hydrates */
-.pl-logo {
-  opacity: 0;
-}
-.pl-w {
-  transform: translateY(115%);
-}
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-
-@keyframes slide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
-  background-size: 88px 88px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, black 20%, transparent 75%);
-}
-
-.text-outline {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-bone) 18%, transparent);
-}
-
-.text-outline-dark {
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--color-ink) 15%, transparent);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .grain {
     animation: none;
@@ -164,5 +141,188 @@ html.lenis body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ───────────── 3D site UI layer ─────────────
+   The WebGL scene is the stage; the page reads like the service manual lying next to it. One sheet
+   style, one label style, one button pair, used by every section. */
+
+/* the wide cut of Archivo, for display type */
+.font-display {
+  font-stretch: 118%;
+}
+.wide {
+  font-stretch: 125%;
+}
+
+/* sheet: the only card on the home page. Flat, hairline, small radius; no glass. */
+.panel {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-ink-2) 90%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8);
+}
+[data-theme="light"] .panel {
+  background: color-mix(in srgb, #f6f1e7 92%, transparent);
+  box-shadow: 0 30px 70px -45px rgb(27 23 19 / 0.35);
+}
+
+/* small label: plain sentence case, quieter than body text */
+.hud {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: 0.005em;
+  color: var(--color-muted);
+}
+/* numbers, times and dates: mono so the digits line up */
+.data {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+/* keyboard focus: an amber ring, never the browser default */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+::selection {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+/* buttons: one solid, one outline. Step up on hover (fine pointers only), press on click. */
+.btn,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0 1.25rem;
+  border-radius: 4px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  transition: transform 160ms var(--ease-out-ui), background-color 200ms ease, border-color 200ms ease, color 200ms ease,
+    box-shadow 160ms var(--ease-out-ui);
+}
+.btn {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  box-shadow: 0 3px 0 var(--color-deep);
+}
+.btn-ghost {
+  border: 1px solid color-mix(in srgb, var(--color-bone) 28%, transparent);
+  color: var(--color-bone);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: var(--color-ice);
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-bone);
+  }
+  .btn:hover,
+  .btn-ghost:hover {
+    transform: translateY(-2px);
+  }
+}
+.btn:active,
+.btn-ghost:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: 0 1px 0 var(--color-deep);
+}
+
+/* underline that draws in on hover */
+.link-draw {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  transition: background-size 0.6s var(--ease-expo);
+}
+.link-draw:hover {
+  background-size: 100% 1px;
+}
+
+/* copy-email label swap: a short blurred crossfade reads as one label changing, not two */
+.copy-label {
+  transition: opacity 160ms var(--ease-out-ui), filter 160ms var(--ease-out-ui), transform 160ms var(--ease-out-ui);
+}
+.copy-label.is-out {
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-label.is-out {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* the case-study cover sits in a CRT: a warm plastic bezel, a slightly rounded tube, scanlines */
+.crt {
+  border-radius: 18px;
+  padding: clamp(10px, 1.6vw, 22px);
+  background: linear-gradient(180deg, #2a241d, #17130f);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+[data-theme="light"] .crt {
+  background: linear-gradient(180deg, #d7cfbd, #c4baa5);
+  box-shadow: 0 30px 70px -45px rgb(27 23 19 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.crt-screen {
+  border-radius: 12px / 16px;
+  background: #050403;
+}
+.crt-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 70px rgb(0 0 0 / 0.5);
+}
+
+/* case-study entrance start states (ProjectDetail.jsx animates them in) */
+@media (prefers-reduced-motion: no-preference) {
+  html.js #case-top .pd-word {
+    transform: translateY(110%);
+  }
+  html.js #case-top [data-enter] {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  html.js #case-top .crt-screen {
+    clip-path: inset(49.5% 0% 49.5% 0%);
+  }
+}
+
+/* block cursor after the name */
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.cursor-block {
+  /* blinks a few times while the name lands, then rests solid */
+  animation: blink 1.05s steps(1) 4;
+}
+
+/* hero entrance start states (Hero.jsx animates them in). Only when JS runs and motion is welcome,
+   so a reader with reduced motion, or without JS, sees the finished hero at once. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js #top .hero-line {
+    transform: translateY(110%);
+  }
+  html.js #top [data-enter] {
+    opacity: 0;
+    transform: translateY(20px);
   }
 }
