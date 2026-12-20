@@ -1,12 +1,12 @@
-import { Archivo, Geist_Mono } from "next/font/google";
+import { Archivo, Jersey_10 } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
-import Cursor from "@/components/Cursor";
+import Snowfall from "@/components/pixel/Snowfall";
 import { THEME_INIT_SCRIPT } from "@/lib/theme-script";
 
-// one family for headings and text (its width axis gives the wide display cut), one mono
-const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", axes: ["wdth"] });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+// pixel type for headings and controls, Archivo for anything you actually read
+const pixel = Jersey_10({ weight: "400", subsets: ["latin"], variable: "--font-jersey" });
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo" });
 
 export const metadata = {
   title: "Rahul Sourv — Full-Stack Developer",
@@ -20,26 +20,20 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#0e0c0a",
+  themeColor: "#58b6ee",
   viewportFit: "cover",
-  colorScheme: "dark light",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${archivo.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={`${pixel.variable} ${archivo.variable}`} suppressHydrationWarning>
       <head>
-        {/* apply a saved light theme before first paint (dark is the default) */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body suppressHydrationWarning>
         <SmoothScroll>{children}</SmoothScroll>
-        <Cursor />
-        <div className="grain" aria-hidden />
+        <Snowfall />
       </body>
     </html>
   );

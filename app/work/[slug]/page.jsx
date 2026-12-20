@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { projects, getProject, getNextProject } from "@/lib/data";
-import ProjectDetail from "@/components/ProjectDetail";
+import CaseStudy from "@/components/pixel/CaseStudy";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -21,5 +21,5 @@ export default async function ProjectPage({ params }) {
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) notFound();
-  return <ProjectDetail project={project} next={getNextProject(slug)} />;
+  return <CaseStudy project={project} next={getNextProject(slug)} />;
 }
