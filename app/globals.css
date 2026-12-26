@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./scenes.css";
 
 /* Pixel Kolkata. River mist, ink, taxi yellow and brick red. Day by default, night via
    [data-theme="dark"]. Artwork is drawn by scripts/make-art.mjs. */
@@ -25,6 +26,11 @@
   --color-bar: #0a1128;
   --color-brick: #ff8a70;
 }
+/* each season tints the page by day (summer is the default) */
+[data-season="spring"]:not([data-theme="dark"]) { --color-paper: #f7ebe9; }
+[data-season="monsoon"]:not([data-theme="dark"]) { --color-paper: #dbe6e3; }
+[data-season="autumn"]:not([data-theme="dark"]) { --color-paper: #f5edd6; }
+[data-season="winter"]:not([data-theme="dark"]) { --color-paper: #eceae2; }
 /* snowfall by day: a colder page, dark enough for white flakes to show */
 [data-snow]:not([data-theme="dark"]) {
   --color-paper: #c3d4e6;
@@ -198,21 +204,12 @@ html.lenis body {
     background-repeat: no-repeat;
     image-rendering: pixelated;
   }
-  .scene-hero { background-color: #58b6ee; }
-  .scene-hero .back { background-image: url("/pixel/kolkata-day.png"); }
-  .scene-hero .front { background-image: url("/pixel/kolkata-day-left.png"), url("/pixel/kolkata-day-right.png"); }
+  .scene-hero { background-color: var(--sky); }
+  .scene-hero .back { background-image: var(--back); }
+  .scene-hero .front { background-image: var(--front); }
   .scene-dusk { background-color: #51418c; }
   .scene-dusk .back { background-image: url("/pixel/kolkata-dusk.png"); }
   .scene-dusk .front { background-image: url("/pixel/kolkata-dusk-left.png"), url("/pixel/kolkata-dusk-right.png"); }
-  [data-theme="dark"] .scene-hero { background-color: #0c1433; }
-  [data-theme="dark"] .scene-hero .back { background-image: url("/pixel/kolkata-night.png"); }
-  [data-theme="dark"] .scene-hero .front { background-image: url("/pixel/kolkata-night-left.png"), url("/pixel/kolkata-night-right.png"); }
-  [data-snow] .scene-hero { background-color: #7c9dc2; }
-  [data-theme="dark"][data-snow] .scene-hero { background-color: #0c1433; }
-  [data-snow] .scene-hero .back { background-image: url("/pixel/kolkata-snow.png"); }
-  [data-theme="dark"][data-snow] .scene-hero .back { background-image: url("/pixel/kolkata-snownight.png"); }
-  [data-snow] .scene-hero .front { background-image: url("/pixel/kolkata-snow-left.png"), url("/pixel/kolkata-snow-right.png"); }
-  [data-theme="dark"][data-snow] .scene-hero .front { background-image: url("/pixel/kolkata-snownight-left.png"), url("/pixel/kolkata-snownight-right.png"); }
   [data-snow] .scene-dusk { background-color: #2f3a6b; }
   [data-snow] .scene-dusk .back { background-image: url("/pixel/kolkata-snowdusk.png"); }
   [data-snow] .scene-dusk .front { background-image: url("/pixel/kolkata-snowdusk-left.png"), url("/pixel/kolkata-snowdusk-right.png"); }
@@ -236,33 +233,24 @@ html.lenis body {
     }
     .layer { background-size: calc(var(--px) * 240) auto; }
     .layer.front { background-size: auto calc(var(--px) * 390); }
-    .scene-hero .back { background-image: url("/pixel/kolkata-day-tall.png"); }
-    .scene-hero .front { background-image: url("/pixel/kolkata-day-tall-left.png"), url("/pixel/kolkata-day-tall-right.png"); }
+    .scene-hero .back { background-image: var(--back-tall); }
+    .scene-hero .front { background-image: var(--front-tall); }
     .scene-dusk .back { background-image: url("/pixel/kolkata-dusk-tall.png"); }
     .scene-dusk .front { background-image: url("/pixel/kolkata-dusk-tall-left.png"), url("/pixel/kolkata-dusk-tall-right.png"); }
-    [data-theme="dark"] .scene-hero .back { background-image: url("/pixel/kolkata-night-tall.png"); }
-    [data-theme="dark"] .scene-hero .front { background-image: url("/pixel/kolkata-night-tall-left.png"), url("/pixel/kolkata-night-tall-right.png"); }
-    [data-snow] .scene-hero .back { background-image: url("/pixel/kolkata-snow-tall.png"); }
-    [data-theme="dark"][data-snow] .scene-hero .back { background-image: url("/pixel/kolkata-snownight-tall.png"); }
-    [data-snow] .scene-hero .front { background-image: url("/pixel/kolkata-snow-tall-left.png"), url("/pixel/kolkata-snow-tall-right.png"); }
-    [data-theme="dark"][data-snow] .scene-hero .front { background-image: url("/pixel/kolkata-snownight-tall-left.png"), url("/pixel/kolkata-snownight-tall-right.png"); }
     [data-snow] .scene-dusk .back { background-image: url("/pixel/kolkata-snowdusk-tall.png"); }
     [data-snow] .scene-dusk .front { background-image: url("/pixel/kolkata-snowdusk-tall-left.png"), url("/pixel/kolkata-snowdusk-tall-right.png"); }
   }
 
-  .cloud { --w: 64; --h: 30; left: 0; background-image: url("/pixel/cloud-day.png"); animation: cross 120s linear infinite; }
-  [data-theme="dark"] .cloud { background-image: url("/pixel/cloud-night.png"); }
+  .cloud { --w: 64; --h: 30; left: 0; background-image: var(--cloud); animation: cross 120s linear infinite; }
   .boat { --w: 54; --h: 26; left: 0; bottom: calc(var(--px) * var(--water)); background-image: url("/pixel/boat.png"); animation: cross 75s linear -32s infinite; }
   .taxi { --w: 64; --h: 28; left: 0; bottom: calc(var(--px) * var(--road)); background-image: url("/pixel/taxi.png"); animation: cross 22s linear -3s infinite; }
   [data-theme="dark"] .scene-hero :is(.boat, .taxi) { filter: brightness(0.72) saturate(0.85); }
   .scene[data-asleep="true"] :is(.cloud, .boat, .taxi) { animation-play-state: paused; }
 
-  .hero-sheet { --w: 30; --h: 44; background-image: url("/pixel/rahul.png"); }
-  .dog-sheet { --w: 28; --h: 22; background-image: url("/pixel/dog.png"); }
-  [data-snow]:not([data-theme="dark"]) .cloud { background-image: url("/pixel/cloud-snow.png"); }
+  .hero-sheet { --w: 30; --h: var(--man-h); background-image: var(--man); }
+  .cat-sheet { --w: 28; --h: 22; background-image: url("/pixel/cat.png"); }
   [data-snow] .boat { background-image: url("/pixel/boat-snow.png"); }
   [data-snow] .taxi { background-image: url("/pixel/taxi-snow.png"); }
-  [data-snow] .hero-sheet { background-image: url("/pixel/rahul-snow.png"); }
   .garland {
     height: 48px;
     background: url("/pixel/garland.png") left top / 96px 48px repeat-x;

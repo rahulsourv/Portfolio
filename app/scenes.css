@@ -1,0 +1,121 @@
+/* Written by scripts/make-art.mjs. Do not edit by hand. */
+:root {
+  --sky: #58b6ee;
+  --back: url("/pixel/kolkata-day.png");
+  --front: url("/pixel/kolkata-day-left.png"), url("/pixel/kolkata-day-right.png");
+  --back-tall: url("/pixel/kolkata-day-tall.png");
+  --front-tall: url("/pixel/kolkata-day-tall-left.png"), url("/pixel/kolkata-day-tall-right.png");
+  --cloud: url("/pixel/cloud-day.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-theme="dark"] {
+  --sky: #0c1433;
+  --back: url("/pixel/kolkata-night.png");
+  --front: url("/pixel/kolkata-night-left.png"), url("/pixel/kolkata-night-right.png");
+  --back-tall: url("/pixel/kolkata-night-tall.png");
+  --front-tall: url("/pixel/kolkata-night-tall-left.png"), url("/pixel/kolkata-night-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-season="spring"] {
+  --sky: #79b8ee;
+  --back: url("/pixel/kolkata-spring.png");
+  --front: url("/pixel/kolkata-spring-left.png"), url("/pixel/kolkata-spring-right.png");
+  --back-tall: url("/pixel/kolkata-spring-tall.png");
+  --front-tall: url("/pixel/kolkata-spring-tall-left.png"), url("/pixel/kolkata-spring-tall-right.png");
+  --cloud: url("/pixel/cloud-day.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-season="spring"][data-theme="dark"] {
+  --sky: #0c1433;
+  --back: url("/pixel/kolkata-spring-night.png");
+  --front: url("/pixel/kolkata-spring-night-left.png"), url("/pixel/kolkata-spring-night-right.png");
+  --back-tall: url("/pixel/kolkata-spring-night-tall.png");
+  --front-tall: url("/pixel/kolkata-spring-night-tall-left.png"), url("/pixel/kolkata-spring-night-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-season="monsoon"] {
+  --sky: #7d95a5;
+  --back: url("/pixel/kolkata-monsoon.png");
+  --front: url("/pixel/kolkata-monsoon-left.png"), url("/pixel/kolkata-monsoon-right.png");
+  --back-tall: url("/pixel/kolkata-monsoon-tall.png");
+  --front-tall: url("/pixel/kolkata-monsoon-tall-left.png"), url("/pixel/kolkata-monsoon-tall-right.png");
+  --cloud: url("/pixel/cloud-monsoon.png");
+  --man: url("/pixel/rahul-monsoon.png");
+  --man-h: 58;
+}
+[data-season="monsoon"][data-theme="dark"] {
+  --sky: #101a2e;
+  --back: url("/pixel/kolkata-monsoon-night.png");
+  --front: url("/pixel/kolkata-monsoon-night-left.png"), url("/pixel/kolkata-monsoon-night-right.png");
+  --back-tall: url("/pixel/kolkata-monsoon-night-tall.png");
+  --front-tall: url("/pixel/kolkata-monsoon-night-tall-left.png"), url("/pixel/kolkata-monsoon-night-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul-monsoon.png");
+  --man-h: 58;
+}
+[data-season="autumn"] {
+  --sky: #4ba7e6;
+  --back: url("/pixel/kolkata-autumn.png");
+  --front: url("/pixel/kolkata-autumn-left.png"), url("/pixel/kolkata-autumn-right.png");
+  --back-tall: url("/pixel/kolkata-autumn-tall.png");
+  --front-tall: url("/pixel/kolkata-autumn-tall-left.png"), url("/pixel/kolkata-autumn-tall-right.png");
+  --cloud: url("/pixel/cloud-day.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-season="autumn"][data-theme="dark"] {
+  --sky: #0c1433;
+  --back: url("/pixel/kolkata-autumn-night.png");
+  --front: url("/pixel/kolkata-autumn-night-left.png"), url("/pixel/kolkata-autumn-night-right.png");
+  --back-tall: url("/pixel/kolkata-autumn-night-tall.png");
+  --front-tall: url("/pixel/kolkata-autumn-night-tall-left.png"), url("/pixel/kolkata-autumn-night-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul.png");
+  --man-h: 44;
+}
+[data-season="winter"] {
+  --sky: #a3b8c9;
+  --back: url("/pixel/kolkata-winter.png");
+  --front: url("/pixel/kolkata-winter-left.png"), url("/pixel/kolkata-winter-right.png");
+  --back-tall: url("/pixel/kolkata-winter-tall.png");
+  --front-tall: url("/pixel/kolkata-winter-tall-left.png"), url("/pixel/kolkata-winter-tall-right.png");
+  --cloud: url("/pixel/cloud-day.png");
+  --man: url("/pixel/rahul-snow.png");
+  --man-h: 44;
+}
+[data-season="winter"][data-theme="dark"] {
+  --sky: #121a38;
+  --back: url("/pixel/kolkata-winter-night.png");
+  --front: url("/pixel/kolkata-winter-night-left.png"), url("/pixel/kolkata-winter-night-right.png");
+  --back-tall: url("/pixel/kolkata-winter-night-tall.png");
+  --front-tall: url("/pixel/kolkata-winter-night-tall-left.png"), url("/pixel/kolkata-winter-night-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul-snow.png");
+  --man-h: 44;
+}
+:root[data-snow] {
+  --sky: #7c9dc2;
+  --back: url("/pixel/kolkata-snow.png");
+  --front: url("/pixel/kolkata-snow-left.png"), url("/pixel/kolkata-snow-right.png");
+  --back-tall: url("/pixel/kolkata-snow-tall.png");
+  --front-tall: url("/pixel/kolkata-snow-tall-left.png"), url("/pixel/kolkata-snow-tall-right.png");
+  --cloud: url("/pixel/cloud-snow.png");
+  --man: url("/pixel/rahul-snow.png");
+  --man-h: 44;
+}
+:root[data-snow][data-theme="dark"] {
+  --sky: #0c1433;
+  --back: url("/pixel/kolkata-snownight.png");
+  --front: url("/pixel/kolkata-snownight-left.png"), url("/pixel/kolkata-snownight-right.png");
+  --back-tall: url("/pixel/kolkata-snownight-tall.png");
+  --front-tall: url("/pixel/kolkata-snownight-tall-left.png"), url("/pixel/kolkata-snownight-tall-right.png");
+  --cloud: url("/pixel/cloud-night.png");
+  --man: url("/pixel/rahul-snow.png");
+  --man-h: 44;
+}

@@ -2,34 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 import { reducedMotion } from "@/lib/motion";
+import { useSeason } from "@/lib/season";
 import { useSnow } from "@/lib/theme";
 
 const LINES = [
   "Tap the grass, I'll walk there.",
   "Nomoshkar from Kolkata!",
-  "The dog reviews my pull requests.",
+  "The cat reviews my pull requests.",
   "I'm open to internships, jobs and freelance.",
 ];
-const SNOW_LINES = ["It's snowing in Kolkata!", ...LINES];
+const GREETING = {
+  snow: "It's snowing in Kolkata!",
+  spring: "Spring! The whole maidan is pink.",
+  summer: "38 degrees. Mango season, though.",
+  monsoon: "Kalboishakhi's over, now it just rains.",
+  autumn: "Kash phool is out. Pujo is close!",
+  winter: "Kolkata winter: 15 degrees, full jacket.",
+};
 const SPEED = 46; // art pixels per second
 const GROUND = 60; // height of the grass, in art pixels
 const FEET = { min: 14, max: 42 }; // how far up the grass he can stand
 
 /*
- * Pixel Rahul and the dog. Click the grass to send them there, click him (or press Enter) to talk,
+ * Pixel Rahul and the cat, who naps when nobody moves for a while. Click the grass to send them there, click him (or press Enter) to talk,
  * use the arrow keys while he has focus. Positions are in art pixels and snap to the art's grid.
  */
 export default function Walker() {
   const ground = useRef(null);
   const man = useRef(null);
-  const pup = useRef(null);
+  const cat = useRef(null);
   const flag = useRef(null);
   const bubble = useRef(null);
   const world = useRef(null);
   const [line, setLine] = useState(0);
   const snow = useSnow();
-  const lines = snow ? SNOW_LINES : LINES;
-  useEffect(() => setLine(0), [snow]);
+  const { id: season } = useSeason();
+  const mood = snow ? "snow" : season;
+  const lines = mood ? [LINES[0], GREETING[mood], ...LINES.slice(1)] : LINES;
+  // a new season is worth a remark; the first one he keeps for when you talk to him
+  const seen = useRef(null);
+  useEffect(() => {
+    if (!mood) return;
+    setLine(seen.current && seen.current !== mood ? 1 : 0);
+    seen.current = mood;
+  }, [mood]);
 
   useEffect(() => {
     const scene = ground.current.closest(".scene");
@@ -39,10 +55,11 @@ export default function Walker() {
     const start = width() * (width() > 200 ? 0.57 : 0.5);
     const w = {
       man: { x: start, y: 24, dir: 1 },
-      dog: { x: start - 34, y: 21, dir: 1 },
+      cat: { x: start - 34, y: 21, dir: 1 },
       to: null,
       wave: 1.6,
       t: 0,
+      idle: 0, // seconds since the cat last moved
       visible: true,
     };
     world.current = w;
@@ -53,14 +70,14 @@ export default function Walker() {
       el.style.backgroundPositionX = `${-frame * size * k}px`;
       el.style.zIndex = 100 - Math.round(o.y);
     };
-    const draw = (manFrame = 0, dogFrame = 0) => {
+    const draw = (manFrame = 0, catFrame = 0) => {
       place(man.current, w.man, 30, manFrame);
-      place(pup.current, w.dog, 28, dogFrame);
+      place(cat.current, w.cat, 28, catFrame);
       // the bubble follows him but stays inside the screen
       const k = px();
       const half = bubble.current.offsetWidth / 2;
       const x = Math.min(scene.clientWidth - half - 14, Math.max(half + 14, w.man.x * k));
-      bubble.current.style.transform = `translate3d(${Math.round(x - half)}px, ${-Math.round(w.man.y + 49) * k}px, 0)`;
+      bubble.current.style.transform = `translate3d(${Math.round(x - half)}px, ${-(Math.round(w.man.y + 5) * k + man.current.offsetHeight)}px, 0)`;
       flag.current.style.opacity = w.to ? 1 : 0;
       if (w.to) flag.current.style.transform = `translate3d(${Math.round(w.to.x - 2) * k}px, ${-Math.round(w.to.y) * k}px, 0)`;
     };
@@ -83,7 +100,7 @@ export default function Walker() {
       w.to = { x: Math.min(width() - 16, Math.max(16, x)), y: Math.min(FEET.max, Math.max(FEET.min, y)) };
       if (!still) return;
       Object.assign(w.man, w.to);
-      Object.assign(w.dog, { x: w.to.x + (w.to.x > 60 ? -34 : 34), y: w.to.y - 3 });
+      Object.assign(w.cat, { x: w.to.x + (w.to.x > 60 ? -34 : 34), y: w.to.y - 3 });
       w.to = null;
       draw();
     };
@@ -104,23 +121,27 @@ export default function Walker() {
           w.man.dir = 1;
         }
       }
-      const gap = Math.hypot(w.dog.x - w.man.x, w.dog.y - w.man.y);
-      const trot = gap > (walking ? 30 : 36) && step(w.dog, w.man.x, w.man.y - 3, SPEED * 1.12 * dt);
-      if (!trot && !walking && Math.abs(w.man.x - w.dog.x) > 4) w.dog.dir = Math.sign(w.man.x - w.dog.x);
+      const gap = Math.hypot(w.cat.x - w.man.x, w.cat.y - w.man.y);
+      const trot = gap > (walking ? 30 : 36) && step(w.cat, w.man.x, w.man.y - 3, SPEED * 1.12 * dt);
+      if (!trot && !walking && Math.abs(w.man.x - w.cat.x) > 4) w.cat.dir = Math.sign(w.man.x - w.cat.x);
+      w.idle = trot || walking ? 0 : w.idle + dt;
       if (w.wave > 0) w.wave -= dt;
       const f = Math.floor(w.t * 8);
       const manFrame = walking ? 4 + (f % 4) : w.wave > 0 ? 2 + (Math.floor(w.t * 5) % 2) : w.t % 3.4 < 0.14 ? 1 : 0;
-      draw(manFrame, trot ? 2 + (f % 2) : Math.floor(w.t * 3) % 2);
+      const wash = w.idle % 7 > 5 && w.idle < 14;
+      const catFrame = trot ? 2 + (Math.floor(w.t * 10) % 4) : w.idle > 16 ? 6 : wash ? (Math.floor(w.t * 4) % 2) * 7 : Math.floor(w.t * 1.6) % 2;
+      draw(manFrame, catFrame);
     };
 
     const refit = () => {
       w.man.x = Math.min(width() - 16, w.man.x);
-      w.dog.x = Math.min(width() - 16, w.dog.x);
+      w.cat.x = Math.min(width() - 16, w.cat.x);
       draw();
     };
     const ro = new ResizeObserver(refit); // window size, or new words in the bubble
     ro.observe(scene);
     ro.observe(bubble.current);
+    ro.observe(man.current); // taller under his umbrella
     draw();
     if (!still) raf = requestAnimationFrame(tick);
     // nothing moves while the scene is off screen
@@ -157,7 +178,7 @@ export default function Walker() {
     <>
       <div ref={ground} onClick={walk} aria-hidden className="absolute inset-x-0 bottom-0 cursor-pointer" style={{ height: `calc(var(--px) * ${GROUND})` }} />
       <div ref={flag} aria-hidden className="pointer-events-none absolute bottom-0 left-0 bg-taxi opacity-0" style={{ width: "calc(var(--px) * 4)", height: "calc(var(--px) * 2)" }} />
-      <div ref={pup} aria-hidden className="sprite dog-sheet pointer-events-none bottom-0 left-0" />
+      <div ref={cat} aria-hidden className="sprite cat-sheet pointer-events-none bottom-0 left-0" />
       <button ref={man} onClick={talk} onKeyDown={keys} aria-label="Talk to pixel Rahul. Arrow keys make him walk." className="sprite hero-sheet bottom-0 left-0" />
       <p ref={bubble} role="status" className="box pointer-events-none absolute bottom-0 left-0 z-[120] w-max max-w-[70vw] px-3 py-1.5 font-pixel text-[1.4rem] leading-tight md:text-2xl">
         {lines[line % lines.length]}

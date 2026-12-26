@@ -1,7 +1,8 @@
 // Draws every piece of pixel art on the site from code: `node scripts/make-art.mjs`
-// Scenes come in six moods (day, night, dusk, and each again under snow) and two shapes (wide, tall for phones).
+// Scenes come in moods (five seasons by day and night, dusk, and a snowy set) and two shapes (wide, tall for
+// phones). "day" and "night" are summer. It also writes app/scenes.css, which picks the drawing for each mood.
 import sharp from "sharp";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
 const OUT = "public/pixel";
 mkdirSync(OUT, { recursive: true });
@@ -124,6 +125,51 @@ const MOODS = {
   },
 };
 
+MOODS.day.bright = MOODS.snow.bright = true;
+MOODS.night.night = true;
+// Seasons. Flags: kash (white autumn grass), puddles, mist, bare (share of the tree's leaves that fell),
+// green (the tree is mostly leaves), flowers (colours scattered in the grass).
+Object.assign(MOODS, {
+  spring: {
+    ...MOODS.day,
+    sky: ["#79b8ee", "#a4cff2", "#cfe3f1", "#fbe6e4"], cloud: ["#ffffff", "#fbeaf0", "#e6cfe0"],
+    grass: ["#57a544", "#74bd4d", "#93d15c", "#bce674"], leaf: ["#2a6b3c", "#3f8a45", "#66ab4e", "#9bcf62"],
+    bloom: ["#a52c66", "#d64d8a", "#f283ae", "#ffc3d8"], flowers: [["#d64d8a", "#ffc3d8"], ["#f0b429", "#fff0a8"], ["#8f6ad8", "#d5c2ff"]],
+  },
+  monsoon: {
+    ...MOODS.day,
+    sky: ["#7d95a5", "#93a9b4", "#adbfc4", "#cad8d4"], cloud: ["#a9bac3", "#8c9fac", "#728594"],
+    city: ["#93a9b0", "#7f979f"], win: "#ffe3a0", steel: ["#4c6577", "#384f61", "#758c99"], water: ["#5f8a8c", "#4b777b", "#86aaa7"], glint: "#dcebe6",
+    stone: ["#b39c80", "#978064", "#75624f"], road: ["#4d5669", "#434b5e", "#c9cbbd"],
+    grass: ["#2f7a3a", "#3f9241", "#57aa49", "#7cc25a"], leaf: ["#123f30", "#1c5a3a", "#2f7a43", "#55a052"],
+    bloom: ["#9c3326", "#c04a2c", "#d9663a", "#e88d55"], trunk: ["#422d28", "#5e4238"], lamp: "#ffe08a", light: 0.55, green: true, puddles: true, flowers: [["#f4f1e6", "#ffffff"]],
+  },
+  autumn: {
+    ...MOODS.day,
+    sky: ["#4ba7e6", "#7cc2ef", "#aedcf5", "#f0f1e0"], cloud: ["#ffffff", "#eef6fb", "#cbdff0"],
+    grass: ["#7d9438", "#9fae42", "#c0c254", "#dfd873"], leaf: ["#5a6a2c", "#7d8a34", "#a8a83f", "#cfc659"],
+    bloom: ["#96501a", "#cb7a22", "#eaa93a", "#f9d674"], kash: true,
+  },
+  winter: {
+    ...MOODS.day,
+    sky: ["#a3b8c9", "#bfccd4", "#dadcd5", "#f5e4c8"], cloud: ["#f3f1ea", "#dfe1e0", "#c3ccd1"],
+    sun: { c: "#fff3d6", r: 10, x: 0.83, y: 0.2 }, city: ["#c3cbcd", "#b0bcc2"], steel: ["#76899a", "#5f7385", "#a3b1bb"], water: ["#8fa9b2", "#7d99a5", "#b9c9ca"], glint: "#fbf3e0",
+    stone: ["#d3bfa1", "#b7a187", "#938070"], road: ["#7d8290", "#6f7483", "#e6e0cc"],
+    grass: ["#7c8f4c", "#98a55a", "#b3b76c", "#cfcb8a"], leaf: ["#46603f", "#5e774a", "#839457", "#aab06d"],
+    bloom: ["#7a5a34", "#9c7540", "#bd9650", "#d9bb77"], trunk: ["#54443c", "#756153"], bare: 0.72, mist: "#eef0ea",
+  },
+});
+const nightOf = (over) => ({ ...MOODS.night, ...over });
+Object.assign(MOODS, {
+  "spring-night": nightOf({ bloom: ["#5a1f4d", "#8a3568", "#b45685", "#d987ab"], grass: ["#1a4746", "#23594d", "#30705a", "#468a63"], flowers: [["#a34a7c", "#d987ab"], ["#b98a3c", "#e6c36a"]] }),
+  "monsoon-night": nightOf({
+    sky: ["#101a2e", "#1a2740", "#283952", "#3d5066"], cloud: ["#34465c", "#28384d", "#1e2c40"], sun: null, stars: false,
+    grass: ["#103630", "#164638", "#1f5843", "#2d6e4e"], bloom: ["#4a1d30", "#6b2b38", "#8a3f40", "#a85d50"], green: true, puddles: true, flowers: [["#a9b2c8", "#d8deea"]],
+  }),
+  "autumn-night": nightOf({ grass: ["#2f3f3d", "#435142", "#5a6448", "#78794f"], leaf: ["#1a2a36", "#29393c", "#3f4c42", "#5d6549"], bloom: ["#4d2c2c", "#7a4a2e", "#a37035", "#c99a4c"], kash: true }),
+  "winter-night": nightOf({ sky: ["#121a38", "#1f2a50", "#33416a", "#54628a"], grass: ["#2b3d45", "#38494b", "#4a5a54", "#636f5e"], bloom: ["#2e2a3a", "#443a44", "#5e4e4e", "#7b675a"], bare: 0.72, mist: "#5b6a92" }),
+});
+
 const ramp = (stops, t) => {
   const p = Math.min(0.9999, Math.max(0, t)) * (stops.length - 1), i = Math.floor(p);
   return [stops[i], stops[i + 1], p - i];
@@ -193,7 +239,14 @@ function gulmohar(p, x, base, m, s = 1) {
     pts.push([x - S(4) + Math.cos(a) * r * S(66), base - S(92) + Math.sin(a) * r * S(27) + Math.abs(Math.cos(a) * r) * S(9), S(6 + hash(i, 5) * 8)]);
   }
   pts.sort((a, c) => c[1] - a[1]);
-  pts.forEach(([px, py, r], i) => clump(p, Math.round(px), Math.round(py), Math.round(r), i % 4 === 0 ? m.leaf : m.bloom, i));
+  if (m.bare) for (let i = 0; i < 26; i++) {
+    const [px, py] = pts[i * 2 + 9], from = [[-40, 78], [26, 84], [-8, 92]][i % 3];
+    p.line(x + S(from[0]), base - S(from[1]), px, py - S(8), m.trunk[i % 2], 1 + (i % 4 === 0));
+  }
+  pts.forEach(([px, py, r], i) => {
+    if (m.bare && hash(i, 77) < m.bare) return;
+    clump(p, Math.round(px), Math.round(py), Math.round(m.bare ? r * 0.7 : r), (m.green ? i % 6 !== 0 : i % 4 === 0) ? m.leaf : m.bloom, i);
+  });
   for (let i = 0; i < 90; i++) p.set(x + (hash(i, 21) - 0.5) * S(130), base - 2 + hash(i, 22) * 16, m.bloom[2 + (i % 2)]);
 }
 
@@ -287,7 +340,7 @@ function scene(w, h, mood, tall) {
     const sx = Math.round(m.sun.x * w), sy = Math.round(m.sun.y * h);
     glow(p, sx, sy, m.sun.r * 4, m.sun.c, 0.55);
     p.disc(sx, sy, m.sun.r, m.sun.c);
-    if (mood === "night") { p.disc(sx - 3, sy - 2, 2, "#ded7b2"); p.disc(sx + 4, sy + 4, 3, "#ded7b2"); p.disc(sx + 3, sy - 5, 1, "#ded7b2"); }
+    if (m.night) { p.disc(sx - 3, sy - 2, 2, "#ded7b2"); p.disc(sx + 4, sy + 4, 3, "#ded7b2"); p.disc(sx + 3, sy - 5, 1, "#ded7b2"); }
   }
   const cl = tall ? [[18, 0.44, 8], [w - 14, 0.5, 7]] : [[w * 0.14, 0.3, 9], [w * 0.9, 0.26, 10], [w * 0.29, 0.5, 6], [w * 0.72, 0.47, 5]];
   cl.forEach(([x, y, s], i) => cloud(p, Math.round(x), Math.round(h * y), s, m.cloud, i + 4));
@@ -304,7 +357,7 @@ function scene(w, h, mood, tall) {
       x += bw + Math.floor(hash(i, layer, 10) * 3); i++;
     }
   }
-  for (let x = 0; x < w; x++) { const t = Math.round(noise(x / 5, 1, 3) * 5); p.rect(x, horizon - t, 1, t + 1, m.leaf[mood === "day" ? 2 : 1]); }
+  for (let x = 0; x < w; x++) { const t = Math.round(noise(x / 5, 1, 3) * 5); p.rect(x, horizon - t, 1, t + 1, m.leaf[m.bright && !m.snow ? 2 : 1]); }
   bridge(p, Math.round(w / 2), deck, tall ? 150 : 218, tall ? 62 : 62, m);
 
   // river: mirrored sky and bridge, broken up by ripples
@@ -317,6 +370,12 @@ function scene(w, h, mood, tall) {
     p.set(x, y, c);
   }
 
+  // winter mist lying on the river
+  if (m.mist) for (let y = horizon - 26; y < bank - 6; y++) for (let x = 0; x < w; x++) {
+    const d = 1 - Math.abs(y - horizon - 2) / 30, q = Math.floor((d * (0.45 + noise(x / 38, y / 5, 71) * 0.75)) * 4 + bayer(x, y)) / 5;
+    if (q > 0) p.set(x, y, mix(p.get(x, y), hex(m.mist), Math.min(0.85, q)));
+  }
+
   // ghat: stone steps, then the road
   for (let y = bank; y < road; y++) for (let x = 0; x < w; x++) {
     const s = y - bank;
@@ -327,7 +386,7 @@ function scene(w, h, mood, tall) {
   for (let y = road; y < grass; y++) for (let x = 0; x < w; x++) p.set(x, y, m.road[hash(x, y, 2) > 0.82 ? 1 : 0]);
   for (let x = 6; x < w; x += 22) p.rect(x, road + 8, 11, 1, m.road[2]);
   for (let x = 0; x < w; x++) p.rect(x, grass - 2, 1, 2, x % 10 < 5 ? "#f2cf3f" : "#23283a");
-  if (mood !== "day" && mood !== "snow") for (let x = 0; x < w; x++) for (let y = grass - 2; y < grass; y++) p.set(x, y, mix(p.get(x, y), hex(m.road[1]), 0.45));
+  if (!m.bright) for (let x = 0; x < w; x++) for (let y = grass - 2; y < grass; y++) p.set(x, y, mix(p.get(x, y), hex(m.road[1]), 0.45));
 
   // the maidan
   for (let y = grass; y < h; y++) for (let x = 0; x < w; x++) {
@@ -339,11 +398,22 @@ function scene(w, h, mood, tall) {
     const x = Math.floor(hash(i, 31) * w), y = grass + 2 + Math.floor(hash(i, 32) * (h - grass - 3)), t = 2 + Math.floor(((y - grass) / (h - grass)) * 3);
     p.rect(x, y - t, 1, t, m.grass[hash(i, 33) > 0.5 ? 0 : 3]);
   }
-  const mari = mood === "night" ? ["#a7743a", "#c99546"] : ["#f59a1b", "#ffc933"];
+  // rain water standing on the road and the grass
+  if (m.puddles) for (let i = 0; i < (tall ? 9 : 22); i++) {
+    const onRoad = i % 2, cx = Math.floor(hash(i, 81) * w), rx = (onRoad ? 9 : 12) + Math.floor(hash(i, 82) * 12), ry = onRoad ? 2 : 3;
+    const cy = onRoad ? road + 4 + Math.floor(hash(i, 83) * 8) : grass + 8 + Math.floor(hash(i, 83) * (h - grass - 26));
+    for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) {
+      const d = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+      if (d <= 1) p.set(cx + x, cy + y, d > 0.7 ? m.water[1] : y < 0 && (x + i) % 7 < 3 ? m.glint : m.sky[y < 0 ? 3 : 2]);
+    }
+  }
+  const mari = m.flowers ?? [m.night ? ["#a7743a", "#c99546"] : ["#f59a1b", "#ffc933"]];
   for (let i = 0; i < (m.snow ? 0 : tall ? 46 : 170); i++) {
     const side = hash(i, 41) > 0.5, off = Math.pow(hash(i, 42), tall ? 1.6 : 0.9) * w * 0.38, x = Math.round(side ? w - off : off);
     const y = grass + 14 + Math.floor(hash(i, 43) * (h - grass - 16));
-    p.rect(x, y, 1, 4, m.leaf[2]); p.rect(x - 1, y - 2, 3, 3, mari[0]); p.set(x, y - 1, mari[1]); p.set(x - 1, y - 2, mari[1]);
+    p.rect(x, y, 1, 4, m.leaf[2]); 
+    const [petal, heart] = mari[i % mari.length];
+    p.rect(x - 1, y - 2, 3, 3, petal); p.set(x, y - 1, heart); p.set(x - 1, y - 2, heart);
   }
 
   // foreground in two pieces pinned to the left and right edges, so any window width keeps its
@@ -357,6 +427,17 @@ function scene(w, h, mood, tall) {
     for (let i = 0; i < 12; i++) clump(L, i * 8 - 8, grass + 14 + Math.round(hash(i, 51) * 8), 8 + Math.round(hash(i, 52) * 4), m.leaf, i);
     lampPost(L, 112, grass + 4, m); lampPost(R, side - 128, grass + 4, m);
     gulmohar(R, side - 38, grass + 18, m, 1);
+  }
+
+  // kash phool: the white plumes that mean Durga Puja is near
+  if (m.kash) for (const [P, dir] of [[L, 1], [R, -1]]) for (let i = 0; i < (tall ? 16 : 40); i++) {
+    const off = Math.pow(hash(i, 91, dir + 2), 1.5) * (tall ? 52 : 120), x = Math.round(dir > 0 ? off : side - 1 - off);
+    const y = grass + 12 + Math.floor(hash(i, 92, dir + 2) * (h - grass - 22)), t = 16 + Math.floor(hash(i, 93) * 12), lean = dir * (2 + (i % 4));
+    P.line(x, y, x + lean, y - t, m.leaf[2]); P.line(x, y, x - lean, y - t * 0.55, m.leaf[1]);
+    for (let j = 0; j < 11; j++) {
+      const v = Math.round((1 - Math.abs(j - 6) / 7) * 2), px = x + lean + Math.round((dir * j) / 4), py = y - t - j + 3;
+      P.rect(px - (v >> 1), py, v + 1, 1, m.night ? "#9aa6c6" : "#fffdf4"); if (v) P.set(px + (v >> 1), py, m.night ? "#7c88ad" : "#e3dcc6");
+    }
   }
 
   if (m.snow) { snowCap(L, m.snow); snowCap(R, m.snow); }
@@ -421,20 +502,60 @@ function hero(winter = false) {
   return sheet;
 }
 
-// frames: 0 sit, 1 sit (tail up), 2-3 trot (facing right)
-function dog() {
-  const W = 28, H = 22, sheet = new Pix(W * 4, H), T = "#cf8b4a", T2 = "#a86a35", C = "#f3dcb4";
-  const head = (f, x, y) => {
-    f.rect(x, y, 8, 7, T); f.rect(x + 6, y + 3, 5, 4, C); f.rect(x + 10, y + 3, 2, 2, INK); f.rect(x, y - 3, 3, 4, T2); f.rect(x + 5, y - 3, 2, 3, T2); f.rect(x + 5, y + 2, 2, 2, INK);
+// frames: 0 sit, 1 sit (tail flicks), 2-5 trot, 6 asleep, 7 washing (facing right)
+function cat() {
+  const W = 28, H = 22, sheet = new Pix(W * 8, H), G = "#8f96ab", G2 = "#646b83", C = "#f6f2ea", P = "#ee9a9a", EYE = "#c8ec5a";
+  const head = (f, x, y, shut) => {
+    f.rect(x, y, 9, 7, G);
+    [0, 1, 2].forEach((i) => { f.rect(x, y - 1 - i, 3 - i, 1, G); f.rect(x + 6 + i, y - 1 - i, 3 - i, 1, G); });
+    f.set(x + 1, y - 1, P); f.set(x + 7, y - 1, P);
+    f.rect(x + 3, y, 1, 2, G2); f.rect(x + 5, y, 1, 2, G2); f.rect(x, y + 3, 1, 1, G2); f.rect(x, y + 5, 2, 1, G2);
+    f.rect(x + 3, y + 4, 6, 3, C); f.set(x + 6, y + 4, P);
+    for (const ex of [x + 2, x + 7]) if (shut) f.rect(ex, y + 3, 2, 1, INK); else { f.rect(ex, y + 2, 2, 2, EYE); f.rect(ex + 1, y + 2, 1, 2, INK); }
   };
-  const sit = (t) => { const f = new Pix(W, H); f.rect(8, 10, 8, 10, T); f.rect(5, 14, 8, 6, T); f.rect(13, 12, 3, 8, C); f.rect(6, 18, 12, 2, T2); f.rect(14, 19, 4, 1, C); f.line(4, 18, 2, t ? 12 : 16, T2, 2); head(f, 11, 5); f.rect(11, 11, 6, 1, RED); return f.outline(INK); };
-  const run = (k) => {
-    const f = new Pix(W, H), o = k ? 2 : -2;
-    f.rect(5, 9, 14, 6, T); f.rect(7, 14, 10, 1, C); f.rect(6 + o, 14, 2, 6, T2); f.rect(9 - o, 14, 2, 6, T); f.rect(14 + o, 14, 2, 6, T2); f.rect(17 - o, 14, 2, 6, T);
-    f.line(4, 10, 2, 5 + k, T2, 2); head(f, 15, 4 + k); f.rect(15, 10 + k, 5, 1, RED); return f.outline(INK);
+  const collar = (f, x, y) => { f.rect(x, y, 7, 1, RED); f.set(x + 5, y + 1, BAG); };
+  const sit = (tail, wash) => {
+    const f = new Pix(W, H);
+    f.rect(9, 11, 8, 9, G); f.rect(6, 14, 8, 6, G); f.rect(7, 13, 4, 1, G); f.rect(14, 12, 3, 7, C); f.rect(12, 19, 6, 1, C);
+    f.rect(8, 14, 1, 3, G2); f.rect(10, 13, 1, 3, G2); f.rect(6, 17, 2, 1, G2);
+    if (tail) { f.rect(3, 18, 4, 2, G); f.rect(2, 11, 2, 8, G); f.rect(3, 9, 3, 2, G2); } else { f.rect(3, 18, 4, 2, G); f.rect(1, 13, 2, 6, G); f.rect(1, 11, 2, 2, G2); }
+    head(f, 11, 4, wash); collar(f, 11, 11);
+    if (wash) { f.rect(18, 9, 3, 5, G); f.rect(18, 8, 3, 3, C); }
+    return f.outline(INK);
   };
-  [sit(0), sit(1), run(0), run(1)].forEach((f, i) => sheet.blit(f, i * W, 0));
+  const trot = (k) => {
+    const f = new Pix(W, H), o = [3, 0, -3, 0][k], up = k % 2;
+    f.rect(6 - o, 14, 2, 6, G2); f.rect(15 + o, 14, 2, 6, G2); f.rect(7 + o, 14, 2, 6, G); f.rect(17 - o, 14, 2, 6, G); f.rect(7 + o, 19, 2, 1, C); f.rect(17 - o, 19, 2, 1, C);
+    f.rect(5, 10 - up, 14, 5, G); f.rect(7, 14 - up, 10, 1, C); [8, 11, 14].forEach((x) => f.rect(x, 10 - up, 1, 2, G2));
+    f.rect(4, 9 - up, 2, 3, G); f.rect(3, 4 - up, 2, 6, G); f.rect(4, 2 + (1 - up), 2, 2, G2);
+    head(f, 17, 5 - up); collar(f, 16, 12 - up);
+    return f.outline(INK);
+  };
+  const nap = () => {
+    const f = new Pix(W, H);
+    f.rect(5, 14, 16, 6, G); f.rect(7, 12, 12, 2, G); [9, 12, 15].forEach((x) => f.rect(x, 12, 1, 3, G2));
+    head(f, 15, 13, true); f.rect(5, 19, 11, 1, G2); f.rect(4, 16, 2, 4, G);
+    return f.outline(INK);
+  };
+  [sit(0), sit(1), trot(0), trot(1), trot(2), trot(3), nap(), sit(0, true)].forEach((f, i) => sheet.blit(f, i * W, 0));
   return sheet;
+}
+
+// the same Rahul under an umbrella; 14 rows taller
+function umbrella(man) {
+  const W = 30, H = 58, f = new Pix(man.w, H);
+  f.blit(man, 0, 14);
+  for (let k = 0; k < 8; k++) {
+    const g = new Pix(W, H), pole = k < 4 ? 25 : 18, hand = 14 + (k < 4 ? 24 : 21), b = k >= 4 && k % 2 === 0 ? 1 : 0;
+    for (let x = 0; x < 28; x++) {
+      const t = (x - 13.5) / 14, y = 11 - Math.round(Math.sqrt(1 - t * t) * 9);
+      g.rect(x + 1, y + b, 1, 12 - y - (x % 7 === 3 ? 1 : 0), Math.floor(x / 7) % 2 ? "#ffc72e" : "#c23a24");
+    }
+    g.rect(14, b, 2, 2, INK); g.outline(INK);
+    g.rect(pole, 12 + b, 1, hand - 12, INK); g.rect(pole - 1, hand - 1 + b, 3, 3, SKIN);
+    f.blit(g, k * W, 0);
+  }
+  return f;
 }
 
 function taxi() {
@@ -498,6 +619,28 @@ for (const mood of Object.keys(MOODS)) for (const tall of [false, true]) {
 const H = hero();
 const face = new Pix(20, 19);
 for (let y = 0; y < 19; y++) for (let x = 0; x < 20; x++) if (H.alpha(x + 5, y)) face.set(x, y, H.get(x + 5, y));
-for (const [n, s] of Object.entries({ rahul: H, face, dog: dog(), taxi: taxi(), boat: boat(), tram: tram(), "tram-front": tramFront(), garland: garland(), "rahul-snow": hero(true), "taxi-snow": snowCap(taxi(), "#ffffff", 1, 1), "boat-snow": snowCap(boat(), "#ffffff", 0.9, 1) })) jobs.push(s.save(n));
-for (const mood of ["day", "night", "snow"]) { const c = new Pix(64, 30); cloud(c, 32, 27, 8, MOODS[mood].cloud, 12); jobs.push(c.save(`cloud-${mood}`)); }
+for (const [n, s] of Object.entries({ rahul: H, face, cat: cat(), "rahul-monsoon": umbrella(H), taxi: taxi(), boat: boat(), tram: tram(), "tram-front": tramFront(), garland: garland(), "rahul-snow": hero(true), "taxi-snow": snowCap(taxi(), "#ffffff", 1, 1), "boat-snow": snowCap(boat(), "#ffffff", 0.9, 1) })) jobs.push(s.save(n));
+for (const mood of ["day", "night", "snow", "monsoon"]) { const c = new Pix(64, 30); cloud(c, 32, 27, 8, MOODS[mood].cloud, 12); jobs.push(c.save(`cloud-${mood}`)); }
 await Promise.all(jobs);
+
+/* ───────── which drawing goes with which mood ───────── */
+const vars = (mood, { cloud = "day", man = "rahul", tall = 44 } = {}) => {
+  const front = (n) => `url("/pixel/${n}-left.png"), url("/pixel/${n}-right.png")`;
+  return `  --sky: ${MOODS[mood].sky[0]};
+  --back: url("/pixel/kolkata-${mood}.png");
+  --front: ${front(`kolkata-${mood}`)};
+  --back-tall: url("/pixel/kolkata-${mood}-tall.png");
+  --front-tall: ${front(`kolkata-${mood}-tall`)};
+  --cloud: url("/pixel/cloud-${cloud}.png");
+  --man: url("/pixel/${man}.png");
+  --man-h: ${tall};`;
+};
+const rain = { man: "rahul-monsoon", tall: 58 }, warm = { man: "rahul-snow" };
+const rules = [
+  [":root", "day"], ['[data-theme="dark"]', "night", { cloud: "night" }],
+  ...[["spring"], ["monsoon", { cloud: "monsoon", ...rain }], ["autumn"], ["winter", warm]].flatMap(([id, o]) => [
+    [`[data-season="${id}"]`, id, o], [`[data-season="${id}"][data-theme="dark"]`, `${id}-night`, { ...o, cloud: "night" }],
+  ]),
+  [":root[data-snow]", "snow", { cloud: "snow", ...warm }], [':root[data-snow][data-theme="dark"]', "snownight", { cloud: "night", ...warm }],
+];
+writeFileSync("app/scenes.css", `/* Written by scripts/make-art.mjs. Do not edit by hand. */\n${rules.map(([sel, mood, o]) => `${sel} {\n${vars(mood, o)}\n}`).join("\n")}\n`);
