@@ -61,18 +61,18 @@ export default function Journey() {
         <div aria-hidden className="line-x relative mt-12 h-[99px] max-lg:hidden">
           <i className="absolute inset-x-0 top-0 h-[2px] bg-edge" />
           <div className="track absolute inset-x-0 bottom-0 h-[11px]" />
-          <div className="car pixelated absolute bottom-[11px] left-0 h-[88px] w-[172px] bg-[url(/pixel/tram.png)] bg-[length:100%_100%] motion-reduce:left-auto motion-reduce:right-0" />
+          <div className="car rattle pixelated absolute bottom-[11px] left-0 h-[88px] w-[172px] bg-[url(/pixel/tram.png)] bg-[length:100%_100%] motion-reduce:left-auto motion-reduce:right-0" />
         </div>
 
         <div className="relative mt-10 lg:mt-0">
           <div aria-hidden className="line-y absolute inset-y-0 left-0 w-[39px] lg:hidden">
             <i className="absolute inset-y-0 left-[9px] w-[3px] bg-edge" />
             <i className="absolute inset-y-0 right-[9px] w-[3px] bg-edge" />
-            <div className="car pixelated relative h-[51px] w-[39px] bg-[url(/pixel/tram-front.png)] bg-[length:100%_100%]" />
+            <div className="car rattle pixelated relative h-[51px] w-[39px] bg-[url(/pixel/tram-front.png)] bg-[length:100%_100%]" />
           </div>
           <ol className="relative grid gap-12 pl-16 lg:grid-cols-5 lg:gap-6 lg:pl-0">
             {stops.map((s, i) => (
-              <li key={s.org} data-stop className="min-w-0">
+              <li key={s.org} data-stop data-on={i <= reached} className="stop min-w-0">
                 <i aria-hidden className="ml-3 block h-7 w-1 bg-edge max-lg:hidden" />
                 <p className={`chip box font-pixel !text-[1.4rem] ${i <= reached ? "!bg-taxi text-ink" : "text-soft"}`}>{s.period}</p>
                 <h3 className="mt-4 font-pixel text-[1.9rem] leading-[0.95]">{s.role}</h3>

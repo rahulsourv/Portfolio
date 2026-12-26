@@ -47,7 +47,7 @@ export default function Contact() {
 
       <div className="wrap relative flex flex-col items-center pt-12 text-center md:pt-16">
         <h2 className="h-pixel text-[clamp(4.2rem,12vw,10.5rem)] text-cream">Got something to build?</h2>
-        <div className="box mt-10 w-full max-w-[36rem] p-6 md:p-8">
+        <div data-sign className="box mt-10 w-full max-w-[36rem] p-6 md:p-8">
           <p className="text-lg leading-relaxed">
             An internship, a full-time role or a freelance project: write to me and I&apos;ll reply within a day.
           </p>

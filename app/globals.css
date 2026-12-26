@@ -258,6 +258,22 @@ html.lenis body {
   }
   .pixelated { image-rendering: pixelated; }
 
+  /* Small signs of life. These use translate/scale, so they add to whatever GSAP does with transform. */
+  .chip { transition: translate 0.16s var(--ease-out-ui), background-color 0.16s, color 0.16s; }
+  .chip[data-lit] { background: var(--color-taxi); color: var(--color-ink); }
+  .key svg, .link svg { transition: translate 0.2s var(--ease-out-ui); }
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover { translate: 0 -4px; }
+    :is(.key, .link, a):hover > svg { animation: nudge 0.5s steps(3) infinite alternate; }
+  }
+  :has(> [data-tilt]) { perspective: 900px; }
+  .stop { transition: opacity 0.35s, translate 0.45s var(--ease-out-ui); }
+  .stop[data-on="false"] { opacity: 0.45; translate: 0 16px; }
+  .stop[data-on="true"] .chip { animation: hop 0.5s var(--ease-out-ui); }
+  .rattle { animation: rattle 0.5s steps(2) infinite; }
+  .beat { animation: beat 1.4s steps(2) infinite; }
+  .garland { transform-origin: top; animation: sway 3.2s ease-in-out infinite alternate; }
+
   /* Tram line: a rail on sleepers */
   .track {
     background: linear-gradient(var(--color-edge), var(--color-edge)) 0 0 / 100% 4px no-repeat,
@@ -265,12 +281,18 @@ html.lenis body {
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .chip, .stop, .rattle, .beat, .garland, .stop .chip, a > svg { animation: none !important; transition: none; }
     .cloud { animation: none; transform: translateX(62vw); }
     .boat { animation: none; transform: translateX(40vw); }
     .taxi { animation: none; transform: translateX(22vw); }
   }
 }
 
+@keyframes nudge { to { translate: 3px 0; } }
+@keyframes hop { 35% { translate: 0 -16px; scale: 1.12; } 70% { translate: 0 0; scale: 1.06 0.88; } }
+@keyframes rattle { 50% { translate: 0 -2px; } }
+@keyframes beat { 50% { scale: 0.5; } }
+@keyframes sway { from { transform: skewX(-4deg); } to { transform: skewX(4deg) scaleY(1.06); } }
 @keyframes cross {
   from { transform: translateX(calc(var(--px) * -70)); }
   to { transform: translateX(calc(100vw + var(--px) * 70)); }

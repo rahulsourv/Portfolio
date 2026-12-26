@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { profile, projects } from "@/lib/data";
-import { Glyph, Laptop, Out, Window } from "./bits";
+import { Glyph, Laptop, Out } from "./bits";
 
 const featured = projects.slice(0, 2);
 const others = projects.slice(2);
@@ -26,14 +26,14 @@ export default function Work() {
 
       <div className="mt-10 grid gap-14 md:mt-14 md:grid-cols-2 md:gap-10">
         {featured.map((p) => (
-          <article key={p.slug} className="flex min-w-0 flex-col">
-            <Window src={p.image} alt={`${p.title} home page`} url={p.url} sizes="(min-width: 768px) 570px, 100vw" />
+          <article key={p.slug} data-project className="flex min-w-0 flex-col">
+            <Laptop src={p.image} alt={`${p.title} home page`} sizes="(min-width: 768px) 570px, 100vw" />
             <ul className="mt-5 flex flex-wrap gap-2">
               <li className="chip box !bg-bar font-pixel !text-[1.3rem] !leading-none text-cream">{p.role}</li>
               {p.stats.slice(0, 2).map((s) => (
                 <li key={s.label} className="chip box">
                   <b className="font-pixel text-[1.4rem] leading-none">
-                    {s.value}
+                    <span data-count>{s.value}</span>
                     {s.suffix}
                   </b>{" "}
                   {s.label[0].toLowerCase() + s.label.slice(1)}
@@ -49,7 +49,7 @@ export default function Work() {
 
       <div className="mt-20 grid gap-14 sm:grid-cols-2 md:mt-28 lg:grid-cols-[1fr_1fr_0.8fr] lg:gap-10">
         {others.map((p) => (
-          <article key={p.slug} className="flex min-w-0 flex-col">
+          <article key={p.slug} data-project className="flex min-w-0 flex-col">
             <Laptop src={p.image} alt={`${p.title} home page`} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" />
             <h3 className="h-pixel mt-6 text-5xl">{p.title}</h3>
             <p className="mt-1.5 text-soft">
@@ -59,7 +59,7 @@ export default function Work() {
             <Links p={p} />
           </article>
         ))}
-        <aside className="self-end sm:max-lg:col-span-2">
+        <aside data-rise className="self-end sm:max-lg:col-span-2">
           <p className="font-pixel text-[2.3rem] leading-tight">Want to read the code?</p>
           <p className="mt-3 leading-relaxed text-soft">My repositories are on GitHub.</p>
           <a href={profile.github} target="_blank" rel="noreferrer" className="key mt-5">

@@ -35,7 +35,7 @@ export function Out() {
 /** A browser window: address bar on top, 16:10 screenshot below. */
 export function Window({ src, alt, url, sizes, priority = false }) {
   return (
-    <div className="box m-[3px]">
+    <div data-window data-tilt className="box m-[3px]">
       <div className="flex items-center gap-3 bg-bar px-3 py-2 text-cream">
         <span aria-hidden className="h-3 w-3 shrink-0 bg-taxi" />
         <span className="min-w-0 truncate font-pixel text-xl">{host(url)}</span>
@@ -47,6 +47,7 @@ export function Window({ src, alt, url, sizes, priority = false }) {
       </div>
       <div className="relative aspect-[16/10]">
         <Image src={src} alt={alt} fill sizes={sizes} quality={90} priority={priority} className="object-cover object-top" />
+        <i data-pixels aria-hidden className="pointer-events-none absolute inset-0 grid" />
       </div>
     </div>
   );
@@ -56,12 +57,13 @@ export function Window({ src, alt, url, sizes, priority = false }) {
 export function Laptop({ src, alt, sizes }) {
   return (
     <div className="pt-1">
-      <div className="mx-[6%] bg-bar p-[3%] shadow-[0_-4px_0_-0px_var(--color-bar),-4px_0_0_var(--color-bar),4px_0_0_var(--color-bar)]">
+      <div data-lid data-tilt className="mx-[6%] bg-bar p-[3%] shadow-[0_-4px_0_-0px_var(--color-bar),-4px_0_0_var(--color-bar),4px_0_0_var(--color-bar)]">
         <div className="relative aspect-[16/10]">
           <Image src={src} alt={alt} fill sizes={sizes} quality={90} className="object-cover object-top" />
+          <i data-pixels aria-hidden className="pointer-events-none absolute inset-0 grid" />
         </div>
       </div>
-      <div aria-hidden className="relative h-3 bg-[#a9b5c9]">
+      <div aria-hidden data-base className="relative h-3 bg-[#a9b5c9]">
         <i className="absolute inset-x-0 bottom-0 h-1 bg-[#74829d]" />
         <i className="absolute left-1/2 top-0 h-1 w-1/6 -translate-x-1/2 bg-[#74829d]" />
       </div>

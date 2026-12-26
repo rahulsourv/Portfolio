@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollToTarget } from "../SmoothScroll";
+import { useSectionMotion } from "./useSectionMotion";
 import Nav from "./Nav";
 import Hero from "./Hero";
 import Work from "./Work";
@@ -12,6 +13,9 @@ import About from "./About";
 import Contact from "./Contact";
 
 export default function Home() {
+  const main = useRef(null);
+  useSectionMotion(main);
+
   useEffect(() => {
     // Arriving via /#work from another page. On client-side navigation the URL is updated after
     // this effect runs, so read the hash a moment later.
@@ -27,7 +31,7 @@ export default function Home() {
   return (
     <>
       <Nav />
-      <main id="main">
+      <main id="main" ref={main} className="overflow-x-clip">
         <Hero />
         <Work />
         <Journey />
